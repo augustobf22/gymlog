@@ -550,3 +550,412 @@
 .info-block .numeric-unit {
   margin-right: 8px;
 }
+
+/* ---------- Hoje ---------- */
+
+.bottom-nav {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid #30352d;
+  background: #101210;
+}
+
+.bottom-nav button {
+  min-height: 56px;
+  color: #a4ac9e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bottom-nav button.active {
+  color: #c4f36b;
+  box-shadow: inset 0 2px 0 #c4f36b;
+}
+
+.home-content {
+  gap: 18px;
+}
+
+.progress-bar {
+  display: flex;
+  gap: 6px;
+}
+
+.progress-segment {
+  flex-basis: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.progress-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #30352d;
+}
+
+.progress-track span {
+  display: block;
+  height: 100%;
+  background: #c4f36b;
+}
+
+.progress-segment small {
+  overflow: hidden;
+  color: #77816f;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progress-segment.current small {
+  color: #f4f6ef;
+}
+
+.home-position {
+  margin: -6px 0 0;
+  color: #f4f6ef;
+  font-size: 13px;
+}
+
+.home-position span {
+  color: #a4ac9e;
+}
+
+.home-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 24px;
+}
+
+.home-empty h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.home-empty p {
+  margin: 0;
+  color: #a4ac9e;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.next-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid #3b4434;
+  border-radius: 16px;
+  background: #1a1d19;
+}
+
+.next-card h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.next-meta {
+  margin: -4px 0 0;
+  color: #a4ac9e;
+  font-size: 12px;
+}
+
+.next-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.next-slots li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.next-slots small {
+  color: #a4ac9e;
+  font-size: 12px;
+  text-align: right;
+}
+
+.next-secondary {
+  display: flex;
+  justify-content: space-between;
+}
+
+.next-secondary button {
+  padding: 8px 0;
+  color: #c4f36b;
+  font-size: 12px;
+}
+
+.next-secondary button.danger,
+.danger {
+  color: #e98b82;
+}
+
+.choose-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choose-list button {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #30352d;
+  border-radius: 10px;
+  color: #f4f6ef;
+  font-size: 13px;
+  text-align: left;
+}
+
+.choose-list button.selected {
+  border-color: rgba(196, 243, 107, 0.5);
+  color: #c4f36b;
+}
+
+.week-section h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.week-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week-chip {
+  padding: 7px 11px;
+  border: 1px solid #30352d;
+  border-radius: 999px;
+  color: #a4ac9e;
+  font-size: 12px;
+}
+
+.week-chip.done {
+  border-color: #536a35;
+  color: #c4f36b;
+}
+
+.week-chip.current {
+  border-color: rgba(196, 243, 107, 0.5);
+  color: #f4f6ef;
+}
+
+.home-last {
+  margin: 0;
+  color: #a4ac9e;
+  font-size: 12px;
+}
+
+/* ---------- Treino ativo ---------- */
+
+.session-content {
+  gap: 16px;
+}
+
+.session-title h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 500;
+}
+
+.session-title p {
+  margin: 4px 0 0;
+  color: #a4ac9e;
+  font-size: 13px;
+}
+
+.session-goal-eyebrow {
+  padding: 18px 18px 0;
+  margin-bottom: 12px;
+}
+
+.session-goal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+  gap: 12px;
+  padding: 0 18px 16px;
+}
+
+.session-goal-grid div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.session-goal-grid span,
+.session-goal-grid small {
+  color: #a4ac9e;
+  font-size: 11px;
+}
+
+.session-goal-grid strong {
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.timer-done {
+  color: #c4f36b;
+}
+
+.session-card-header {
+  padding: 0;
+}
+
+.session-card-toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 0 14px 14px;
+  color: #f4f6ef;
+  text-align: left;
+}
+
+.swap-button {
+  flex: 0 0 auto;
+  width: 48px;
+  align-self: stretch;
+  color: #c4f36b;
+  font-size: 18px;
+}
+
+.exercise-sets {
+  gap: 10px;
+}
+
+.last-time {
+  margin: 0;
+  color: #a4ac9e;
+  font-size: 12px;
+}
+
+.session-set {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.session-set .exercise-set-row {
+  grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr) 40px;
+  gap: 6px;
+  padding: 0 8px;
+}
+
+.set-stepper {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 44px;
+  border: 1px solid #30352d;
+  border-radius: 12px;
+  background: #101210;
+}
+
+.set-stepper button {
+  flex: 0 0 28px;
+  height: 100%;
+  color: #c4f36b;
+  font-size: 18px;
+}
+
+.set-stepper-input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  color: #f4f6ef;
+  font-size: 15px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+
+.set-stepper-input::-webkit-inner-spin-button,
+.set-stepper-input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.set-stepper small {
+  color: #77816f;
+  font-size: 9px;
+}
+
+.session-set .set-complete-button {
+  width: 40px;
+  height: 44px;
+}
+
+.set-target {
+  padding-left: 40px;
+  color: #77816f;
+  font-size: 11px;
+}
+
+.exercise-tools {
+  display: flex;
+  justify-content: space-between;
+}
+
+.exercise-tools button {
+  padding: 8px 0;
+  color: #c4f36b;
+  font-size: 12px;
+}
+
+.exercise-tools button.danger {
+  color: #e98b82;
+}
+
+.discard-link {
+  align-self: center;
+}
+
+.next-card h1,
+.session-title h1,
+.home-empty h1,
+.week-section h2 {
+  color: #f4f6ef;
+  text-align: left;
+}
+
+.workout-exercise-card.expanded .session-card-header {
+  padding: 0;
+}
+
+.next-card .workout-eyebrow {
+  text-align: left;
+}
+
+.next-meta,
+.home-last,
+.home-position,
+.session-title p {
+  text-align: left;
+}

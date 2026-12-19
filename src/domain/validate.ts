@@ -162,6 +162,7 @@ function isSession(value: unknown): value is WorkoutSession {
     isString(value.cycleId) &&
     isPlanPosition(value.position) &&
     isString(value.workoutName) &&
+    isPrescription(value.prescription) &&
     (value.status === 'in-progress' || value.status === 'completed' || value.status === 'skipped') &&
     isString(value.startedAt) &&
     isNullableString(value.finishedAt) &&

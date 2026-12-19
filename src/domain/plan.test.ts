@@ -57,6 +57,7 @@ function session(
     cycleId: cycle.id,
     position: step.position,
     workoutName: step.workout.name,
+    prescription: step.prescription,
     status,
     startedAt: '2026-01-01T10:00:00.000Z',
     finishedAt: status === 'in-progress' ? null : '2026-01-01T11:00:00.000Z',

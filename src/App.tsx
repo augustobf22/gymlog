@@ -7,8 +7,20 @@ import {
   createCycle,
   createDeloadTemplate,
   createMesocycle,
+  activeRun,
+  createRun,
   createWorkout,
   findOrCreateExercise,
+  finishSession,
+  flattenPlan,
+  planIssues,
+  rememberSlotChoices,
+  skipStep,
+  startSession,
+  stepForSession,
+  findActiveSession,
+  type PlanStep,
+  type WorkoutSession,
   type Block,
   type DeloadTemplate,
   type Exercise,
@@ -19,6 +31,8 @@ import {
 import { BlockScreen } from './screens/BlockScreen'
 import { CycleFormScreen } from './screens/CycleFormScreen'
 import { CycleScreen } from './screens/CycleScreen'
+import { HomeScreen } from './screens/HomeScreen'
+import { SessionScreen } from './screens/SessionScreen'
 import { DeloadScreen } from './screens/DeloadScreen'
 import { MesocycleScreen } from './screens/MesocycleScreen'
 import { StartScreen } from './screens/StartScreen'
@@ -29,7 +43,15 @@ import { useAppData } from './state/useAppData'
 
 export default function App() {
   const { data, message, commit, getData } = useAppData()
-  const [route, setRoute] = useState<Route>({ name: 'start' })
+  const [route, setRoute] = useState<Route>(() =>
+    activeRun(data.runs) ? { name: 'home' } : { name: 'start' },
+  )
+  // Referência de "agora" para textos como "ontem"; atualizada a cada troca de tela.
+  const [nowMs, setNowMs] = useState(() => Date.now())
+  const go = (next: Route) => {
+    setNowMs(Date.now())
+    setRoute(next)
+  }
 
   /* ---------- Escrita (cada alteração já é gravada) ---------- */
 
@@ -49,6 +71,76 @@ export default function App() {
     return result.exercise
   }
 
+  /* ---------- Execução ---------- */
+
+  const startRun = (cycleId: string) => {
+    commit((current) => ({ ...current, runs: [...current.runs, createRun(cycleId, new Date().toISOString())] }))
+    go({ name: 'home' })
+  }
+
+  const startWorkout = (step: PlanStep) => {
+    const current = getData()
+    const run = activeRun(current.runs)
+    if (!run) return
+    const open = findActiveSession(current.sessions, run.id)
+    if (open && open.position.workoutId === step.position.workoutId && open.workoutName === step.workout.name) {
+      go({ name: 'session', sessionId: open.id })
+      return
+    }
+    const session = startSession({
+      run,
+      step,
+      exercises: current.exercises,
+      sessions: current.sessions,
+      now: new Date().toISOString(),
+    })
+    commit((state) => ({ ...state, sessions: [...state.sessions, session] }))
+    go({ name: 'session', sessionId: session.id })
+  }
+
+  const updateSession = (next: WorkoutSession) =>
+    commit((current) => ({
+      ...current,
+      sessions: current.sessions.map((item) => (item.id === next.id ? next : item)),
+    }))
+
+  const completeSession = (sessionId: string) => {
+    const session = getData().sessions.find((item) => item.id === sessionId)
+    if (!session) return
+    const done = finishSession(session, new Date().toISOString())
+    commit((current) => ({
+      ...current,
+      sessions: current.sessions.map((item) => (item.id === done.id ? done : item)),
+      cycles: current.cycles.map((item) => (item.id === done.cycleId ? rememberSlotChoices(item, done) : item)),
+    }))
+    go({ name: 'home' })
+  }
+
+  const discardSession = (sessionId: string) => {
+    if (!window.confirm('Descartar este treino? As séries registradas serão perdidas.')) return
+    commit((current) => ({ ...current, sessions: current.sessions.filter((item) => item.id !== sessionId) }))
+    go({ name: 'home' })
+  }
+
+  const skipWorkout = (step: PlanStep) => {
+    if (!window.confirm(`Pular o treino "${step.workout.name}"?`)) return
+    const run = activeRun(getData().runs)
+    if (!run) return
+    const skipped = skipStep(run, step, new Date().toISOString())
+    commit((current) => ({ ...current, sessions: [...current.sessions, skipped] }))
+  }
+
+  const finishRun = () => {
+    const run = activeRun(getData().runs)
+    if (!run) return
+    commit((current) => ({
+      ...current,
+      runs: current.runs.map((item) =>
+        item.id === run.id ? { ...item, finishedAt: new Date().toISOString() } : item,
+      ),
+    }))
+  }
+
   const replaceWorkout = (workouts: Workout[], next: Workout) =>
     workouts.map((workout) => (workout.id === next.id ? next : workout))
 
@@ -64,6 +156,47 @@ export default function App() {
     mesocycle && 'blockId' in route
       ? mesocycle.blocks.find((item) => item.id === route.blockId)
       : undefined
+
+  if (route.name === 'home') {
+    const run = activeRun(data.runs)
+    const runCycle = run ? (data.cycles.find((item) => item.id === run.cycleId) ?? null) : null
+    return (
+      <HomeScreen
+        cycle={runCycle}
+        run={runCycle ? run : null}
+        sessions={data.sessions}
+        exercises={data.exercises}
+        nowMs={nowMs}
+        message={message}
+        onNavigate={(tab) => go(tab === 'plan' ? { name: 'start' } : { name: 'home' })}
+        onStart={startWorkout}
+        onResume={(session) => go({ name: 'session', sessionId: session.id })}
+        onSkip={skipWorkout}
+        onFinishRun={finishRun}
+      />
+    )
+  }
+
+  if (route.name === 'session') {
+    const session = data.sessions.find((item) => item.id === route.sessionId)
+    const sessionCycle = session ? data.cycles.find((item) => item.id === session.cycleId) : undefined
+    if (session && session.status === 'in-progress') {
+      return (
+        <SessionScreen
+          key={session.id}
+          session={session}
+          step={sessionCycle ? stepForSession(flattenPlan(sessionCycle), session) : undefined}
+          exercises={data.exercises}
+          allSessions={data.sessions}
+          onChange={updateSession}
+          onCreateExercise={createExercise}
+          onFinish={() => completeSession(session.id)}
+          onDiscard={() => discardSession(session.id)}
+          onBack={() => go({ name: 'home' })}
+        />
+      )
+    }
+  }
 
   if (route.name === 'cycle-form') {
     return (
@@ -286,6 +419,10 @@ export default function App() {
           }))
         }}
         onOpenDeload={() => setRoute({ name: 'deload', cycleId: cycle.id })}
+        issues={planIssues(cycle)}
+        hasActiveRun={activeRun(data.runs, cycle.id) !== null}
+        onStartRun={() => startRun(cycle.id)}
+        onOpenHome={() => go({ name: 'home' })}
         onDone={() => {
           updateCycle(cycle.id, (current) => ({ ...current, name: current.name.trim() || 'MAX' }))
           setRoute({ name: 'start' })
@@ -300,6 +437,7 @@ export default function App() {
       message={message}
       onCreate={() => setRoute({ name: 'cycle-form' })}
       onOpenCycle={(cycleId) => setRoute({ name: 'cycle', cycleId })}
+      onNavigate={(tab) => go(tab === 'home' ? { name: 'home' } : { name: 'start' })}
     />
   )
 }

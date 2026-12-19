@@ -126,6 +126,8 @@ export type WorkoutSession = {
   position: PlanPosition
   /** Cópia do nome do treino no momento da sessão (o plano pode mudar depois). */
   workoutName: string
+  /** Cópia da meta da semana no momento da sessão (reps, reps em reserva e descanso). */
+  prescription: Prescription
   status: SessionStatus
   startedAt: string
   finishedAt: string | null

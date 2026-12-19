@@ -1,6 +1,7 @@
 import plusIcon from '../assets/figma/plus.svg'
 import { cycleWeekCount, type TrainingCycle } from '../domain'
 import { plural } from '../lib/format'
+import { BottomNav, type NavTab } from '../components/BottomNav'
 import { Screen } from '../components/Screen'
 
 export function StartScreen({
@@ -8,14 +9,19 @@ export function StartScreen({
   message,
   onCreate,
   onOpenCycle,
+  onNavigate,
 }: {
   cycles: TrainingCycle[]
   message: string | null
   onCreate: () => void
   onOpenCycle: (id: string) => void
+  onNavigate: (tab: NavTab) => void
 }) {
   return (
-    <Screen contentClassName="start-empty-state">
+    <Screen
+      contentClassName="start-empty-state"
+      footer={<BottomNav active="plan" onSelect={onNavigate} />}
+    >
       <section className="saved-cycles-section">
         <h2>Meus ciclos</h2>
         {cycles.length > 0 && (

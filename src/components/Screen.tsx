@@ -7,10 +7,13 @@ export function Screen({
   children,
   className = 'cycle-empty-screen',
   contentClassName = 'cycle-empty-content',
+  footer,
 }: {
   children: ReactNode
   className?: string
   contentClassName?: string
+  /** Barra fixa no rodapé (navegação ou ação principal). */
+  footer?: ReactNode
 }) {
   return (
     <div className="app-shell">
@@ -22,6 +25,7 @@ export function Screen({
           <span />
         </div>
         <main className={`content-block ${contentClassName}`}>{children}</main>
+        {footer}
       </div>
     </div>
   )

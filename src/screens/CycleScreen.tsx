@@ -17,6 +17,10 @@ export function CycleScreen({
   onDeleteMesocycle,
   onOpenDeload,
   onDone,
+  issues,
+  hasActiveRun,
+  onStartRun,
+  onOpenHome,
 }: {
   cycle: TrainingCycle
   message: string | null
@@ -27,6 +31,11 @@ export function CycleScreen({
   onDeleteMesocycle: (id: string) => void
   onOpenDeload: () => void
   onDone: () => void
+  /** Problemas que impedem executar o plano. */
+  issues: string[]
+  hasActiveRun: boolean
+  onStartRun: () => void
+  onOpenHome: () => void
 }) {
   const totalWeeks = cycleWeekCount(cycle)
   const deloadWorkouts = cycle.deload?.workouts.length ?? 0
@@ -135,7 +144,27 @@ export function CycleScreen({
         </span>
       </button>
 
-      <button type="button" className="primary-action" onClick={onDone}>
+      {issues.length > 0 && (
+        <p className="storage-message" role="status">
+          Antes de iniciar: {issues[0]}
+        </p>
+      )}
+      {hasActiveRun ? (
+        <button type="button" className="primary-action" onClick={onOpenHome}>
+          <span>Ver em Hoje</span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="primary-action"
+          disabled={issues.length > 0 || cycle.mesocycles.length === 0}
+          onClick={onStartRun}
+        >
+          <span>Iniciar ciclo</span>
+        </button>
+      )}
+
+      <button type="button" className="secondary-action" onClick={onDone}>
         <img src={checkIcon} alt="" aria-hidden="true" />
         <span>Salvar ciclo</span>
       </button>
