@@ -1,0 +1,552 @@
+/* Estilos das telas de plano (ciclo, mesociclo, bloco, treino e deload).
+   Usa os mesmos tokens de cor do App.css. */
+
+.name-pencil {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  margin-left: 8px;
+  opacity: 0.9;
+}
+
+.card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.section-hint {
+  margin: -4px 0 0;
+  color: #a4ac9e;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.link-action {
+  align-self: flex-start;
+  padding: 6px 0;
+  color: #c4f36b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ---------- Informações do bloco ---------- */
+
+.info-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid #5c7a2a;
+  border-radius: 12px;
+  background: rgba(196, 243, 107, 0.08);
+  text-align: left;
+}
+
+.info-banner strong {
+  color: #f4f6ef;
+  font-size: 13px;
+}
+
+.info-banner span {
+  color: #a4ac9e;
+  font-size: 11px;
+}
+
+.block-deload-toggle {
+  margin: 0;
+}
+
+/* ---------- Tabela de progressão ---------- */
+
+.progression-table {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #30352d;
+  border-radius: 16px;
+  background: rgba(26, 29, 25, 0.8);
+}
+
+.progression-head,
+.progression-summary {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) minmax(0, 1fr) 52px;
+  gap: 6px;
+  align-items: center;
+}
+
+.progression-head span {
+  color: #a4ac9e;
+  font-size: 9px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.progression-head span:first-child {
+  text-align: left;
+}
+
+.progression-row {
+  border-radius: 10px;
+}
+
+.progression-row.expanded {
+  outline-offset: 4px;
+  background: rgba(16, 18, 16, 0.5);
+  outline: 1px solid rgba(196, 243, 107, 0.35);
+}
+
+.progression-summary {
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  color: #f4f6ef;
+  text-align: left;
+}
+
+.progression-summary strong {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.progression-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 4px;
+  border: 1px solid #30352d;
+  border-radius: 8px;
+  background: rgba(16, 18, 16, 0.9);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.progression-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+}
+
+.progression-editor .prescription-fields {
+  border: 0;
+  background: transparent;
+}
+
+.progression-editor .template-section,
+.progression-editor .template-field {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* ---------- Deload ---------- */
+
+.deload-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px dashed #5c7a2a;
+  border-radius: 12px;
+  background: rgba(196, 243, 107, 0.06);
+  color: inherit;
+  text-align: left;
+}
+
+.deload-card:hover,
+.deload-card:focus-visible {
+  border-color: #c4f36b;
+}
+
+.deload-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(34, 38, 31, 0.9);
+}
+
+.deload-card-icon img {
+  width: 16px;
+  height: 16px;
+}
+
+.deload-card-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.deload-card-copy small {
+  color: #a4ac9e;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+}
+
+.deload-card-copy strong {
+  color: #f4f6ef;
+  font-size: 13px;
+}
+
+.deload-card-copy span {
+  color: #a4ac9e;
+  font-size: 10px;
+}
+
+.deload-title-row h1 {
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(196, 243, 107, 0.08);
+  color: #f4f6ef;
+  font-size: 12px;
+  text-align: left;
+}
+
+.notice img {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- Vagas do treino ---------- */
+
+.slot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slot-row {
+  border: 1px solid #30352d;
+  border-radius: 12px;
+  background: rgba(26, 29, 25, 0.9);
+  text-align: left;
+}
+
+.slot-row.expanded {
+  border-color: rgba(196, 243, 107, 0.45);
+}
+
+.slot-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  color: inherit;
+  text-align: left;
+}
+
+.slot-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.slot-copy strong {
+  color: #f4f6ef;
+  font-size: 13px;
+}
+
+.slot-copy small {
+  color: #a4ac9e;
+  font-size: 11px;
+}
+
+.slot-badge {
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.slot-badge.free {
+  background: rgba(34, 38, 31, 0.9);
+  color: #a4ac9e;
+}
+
+.slot-badge.fixed {
+  background: rgba(196, 243, 107, 0.16);
+  color: #c4f36b;
+}
+
+.slot-pencil {
+  width: 14px;
+  height: 14px;
+}
+
+.slot-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 12px 14px;
+  border-top: 1px solid rgba(48, 53, 45, 0.8);
+  padding-top: 12px;
+}
+
+.slot-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #a4ac9e;
+  font-size: 11px;
+}
+
+.slot-field input,
+.sheet-search,
+.sheet-create input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #30352d;
+  border-radius: 10px;
+  background: rgba(16, 18, 16, 0.9);
+  color: #f4f6ef;
+  font-size: 14px;
+}
+
+.slot-field input:focus,
+.sheet-search:focus,
+.sheet-create input:focus {
+  border-color: #c4f36b;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #30352d;
+  border-radius: 10px;
+  background: rgba(16, 18, 16, 0.9);
+}
+
+.segmented button {
+  min-height: 36px;
+  border-radius: 7px;
+  color: #a4ac9e;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.segmented button[aria-pressed='true'] {
+  background: #c4f36b;
+  color: #19220e;
+}
+
+.slot-hint {
+  color: #a4ac9e;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.slot-hint strong {
+  color: #f4f6ef;
+}
+
+.slot-exercise-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid #46513b;
+  border-radius: 10px;
+  color: #f4f6ef;
+  font-size: 13px;
+  text-align: left;
+}
+
+.slot-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.slot-actions button {
+  min-width: 40px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid #30352d;
+  border-radius: 8px;
+  color: #f4f6ef;
+  font-size: 13px;
+}
+
+.slot-actions button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.slot-actions .delete-action {
+  margin-left: auto;
+  border-color: transparent;
+  color: #e98b82;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ---------- Painel de escolha de exercício ---------- */
+
+.sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 402px;
+  max-height: 88vh;
+  padding: 18px 20px 20px;
+  overflow-y: auto;
+  border: 1px solid #30352d;
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  background: #151815;
+  text-align: left;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sheet-header h2 {
+  margin: 6px 0 0;
+  color: #f4f6ef;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.sheet-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  color: #f4f6ef;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.sheet-list h3,
+.sheet-create h3 {
+  margin: 8px 0 6px;
+  color: #a4ac9e;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sheet-list ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.picker-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid #30352d;
+  border-radius: 10px;
+  background: rgba(26, 29, 25, 0.9);
+  color: #f4f6ef;
+  text-align: left;
+}
+
+.picker-item.selected {
+  border-color: #c4f36b;
+}
+
+.picker-item strong {
+  font-size: 13px;
+}
+
+.picker-item small {
+  color: #a4ac9e;
+  font-size: 11px;
+}
+
+.sheet-empty {
+  color: #a4ac9e;
+  font-size: 12px;
+}
+
+.sheet-create {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(48, 53, 45, 0.8);
+}
+
+.primary-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Ajustes de espaço em áreas estreitas ---------- */
+
+/* Dentro da tabela de progressão o espaço é curto: a unidade já está no título da seção. */
+.progression-editor .template-row-cells {
+  gap: 6px;
+}
+
+.progression-editor .template-cell {
+  padding: 0 2px;
+  gap: 0;
+}
+
+.progression-editor .template-cell-value small {
+  display: none;
+}
+
+.progression-editor .template-number-input {
+  width: 28px;
+  min-width: 0;
+  font-size: 21px;
+}
+
+.info-block .numeric-unit {
+  margin-right: 8px;
+}

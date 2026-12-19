@@ -1,0 +1,248 @@
+import { useState } from 'react'
+import checkIcon from '../assets/figma/check.svg'
+import layersIcon from '../assets/figma/layers.svg'
+import pencilIcon from '../assets/figma/pencil.svg'
+import {
+  blockWeekCount,
+  blockWorkoutTotal,
+  replaceAt,
+  resizeWeeks,
+  resizeWorkouts,
+  type Block,
+  type Mesocycle,
+  type TrainingCycle,
+} from '../domain'
+import { plural } from '../lib/format'
+import { NumericField } from '../components/NumericField'
+import { PrescriptionFields } from '../components/PrescriptionFields'
+import { BackLink, Screen } from '../components/Screen'
+
+const MAX_WORK_WEEKS = 12
+const MAX_WORKOUTS = 7
+
+export function BlockScreen({
+  cycle,
+  mesocycle,
+  block,
+  onBack,
+  onChange,
+  onOpenWorkout,
+  onOpenDeload,
+}: {
+  cycle: TrainingCycle
+  mesocycle: Mesocycle
+  block: Block
+  onBack: () => void
+  onChange: (block: Block) => void
+  onOpenWorkout: (workoutId: string) => void
+  onOpenDeload: () => void
+}) {
+  const [expandedWeek, setExpandedWeek] = useState<number | null>(null)
+
+  const duration = blockWeekCount(block)
+  const deloadWorkouts = cycle.deload?.workouts.length ?? 0
+  const total = blockWorkoutTotal(block, cycle)
+
+  const setDuration = (weeks: number) => {
+    const workWeeks = weeks - (block.deload ? 1 : 0)
+    if (workWeeks < 1 || workWeeks > MAX_WORK_WEEKS) return
+    onChange({ ...block, weeks: resizeWeeks(block.weeks, workWeeks) })
+    setExpandedWeek((current) => (current !== null && current >= workWeeks ? null : current))
+  }
+
+  const setFrequency = (count: number) => {
+    const removed = block.workouts.slice(count)
+    const losesSlots = removed.some((workout) => workout.slots.length > 0)
+    if (
+      losesSlots &&
+      !window.confirm('Reduzir os treinos da semana remove treinos que já têm vagas. Continuar?')
+    ) {
+      return
+    }
+    onChange({ ...block, workouts: resizeWorkouts(block.workouts, count) })
+  }
+
+  const subtitle =
+    `${plural(block.weeks.length, 'semana', 'semanas')} × ${plural(block.workouts.length, 'treino', 'treinos')}` +
+    (block.deload ? ` + deload (${plural(deloadWorkouts, 'treino', 'treinos')})` : '')
+
+  return (
+    <Screen>
+      <BackLink label={mesocycle.name || 'Mesociclo'} onClick={onBack} />
+
+      <section className="cycle-header-block">
+        <div className="cycle-label">BLOCO · EDIÇÃO</div>
+        <div className="cycle-name-row">
+          <input
+            aria-label="Nome do bloco"
+            className="cycle-name-input bigger"
+            value={block.name}
+            placeholder="Nome do bloco"
+            onChange={(event) => onChange({ ...block, name: event.target.value })}
+          />
+          <img className="name-pencil" src={pencilIcon} alt="" aria-hidden="true" />
+        </div>
+      </section>
+
+      <div className="info-block">
+        <h3>Informações</h3>
+
+        <div className="info-banner" role="status">
+          <strong>{plural(total, 'treino', 'treinos')} no total</strong>
+          <span>{subtitle}</span>
+        </div>
+
+        <div className="field-grid">
+          <NumericField
+            label="Duração do bloco"
+            value={duration}
+            unit="semanas"
+            min={block.deload ? 2 : 1}
+            max={MAX_WORK_WEEKS + (block.deload ? 1 : 0)}
+            stepperOnly
+            onChange={setDuration}
+          />
+          <NumericField
+            label="Treinos/sem. de trabalho"
+            value={block.workouts.length}
+            unit="x/semana"
+            min={1}
+            max={MAX_WORKOUTS}
+            stepperOnly
+            onChange={setFrequency}
+          />
+        </div>
+
+        <label className="same-weeks-toggle block-deload-toggle">
+          <input
+            type="checkbox"
+            checked={block.deload}
+            onChange={(event) => onChange({ ...block, deload: event.target.checked })}
+          />
+          <span>Terminar o bloco com uma semana de deload</span>
+        </label>
+      </div>
+
+      <section className="mesocycle-section">
+        <h2>Treinos da semana</h2>
+        <p className="section-hint">
+          Definidos uma vez e repetidos em todas as semanas de trabalho do bloco.
+        </p>
+        <div className="mesocycle-list-preview card-list">
+          {block.workouts.map((workout, index) => (
+            <article className="mini-card" key={workout.id}>
+              <button
+                type="button"
+                className="mini-card-open"
+                onClick={() => onOpenWorkout(workout.id)}
+                aria-label={`Abrir ${workout.name}`}
+              >
+                <span className="mini-card-badge">{String(index + 1).padStart(2, '0')}</span>
+                <span className="mini-card-copy">
+                  <strong>{workout.name || `Treino ${index + 1}`}</strong>
+                  <span>{plural(workout.slots.length, 'vaga', 'vagas')}</span>
+                </span>
+                <span className="saved-cycle-arrow" aria-hidden="true">
+                  ›
+                </span>
+              </button>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="mesocycle-section">
+        <h2>Progressão</h2>
+        <p className="section-hint">
+          Edite as metas das semanas de trabalho. Os valores seguem a ordem das séries.
+        </p>
+
+        <div className="progression-table">
+          <div className="progression-head" aria-hidden="true">
+            <span>Semana</span>
+            <span>Reps por série</span>
+            <span>Reps em reserva por série</span>
+            <span>Descanso</span>
+          </div>
+
+          {block.weeks.map((week, index) => {
+            const expanded = expandedWeek === index
+            return (
+              <div className={`progression-row${expanded ? ' expanded' : ''}`} key={index}>
+                <button
+                  type="button"
+                  className="progression-summary"
+                  aria-expanded={expanded}
+                  aria-label={`Editar semana ${index + 1}`}
+                  onClick={() => setExpandedWeek(expanded ? null : index)}
+                >
+                  <strong>Semana {index + 1}</strong>
+                  <span className="progression-cell">{week.reps.join(' / ')}</span>
+                  <span className="progression-cell">{week.reserveReps.join(' / ')}</span>
+                  <span className="progression-cell">{week.restSeconds} s</span>
+                </button>
+                {expanded && (
+                  <div className="progression-editor">
+                    <PrescriptionFields
+                      prescription={week}
+                      labelPrefix={`Semana ${index + 1}`}
+                      onChange={(next) =>
+                        onChange({ ...block, weeks: replaceAt(block.weeks, index, next) })
+                      }
+                    />
+                    {index > 0 && (
+                      <button
+                        type="button"
+                        className="link-action"
+                        onClick={() =>
+                          onChange({
+                            ...block,
+                            weeks: replaceAt(block.weeks, index, {
+                              ...block.weeks[index - 1],
+                              reps: [...block.weeks[index - 1].reps],
+                              reserveReps: [...block.weeks[index - 1].reserveReps],
+                            }),
+                          })
+                        }
+                      >
+                        Copiar da semana {index}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+
+        {block.deload && (
+          <button type="button" className="deload-card" onClick={onOpenDeload}>
+            <span className="deload-card-icon">
+              <img src={layersIcon} alt="" aria-hidden="true" />
+            </span>
+            <span className="deload-card-copy">
+              <small>SEMANA {duration}</small>
+              <strong>Deload</strong>
+              <span>
+                {cycle.deload
+                  ? 'Usa o template de deload do ciclo'
+                  : 'Template de deload ainda não criado. Toque para criar'}
+              </span>
+            </span>
+            <span className="saved-cycle-arrow" aria-hidden="true">
+              ›
+            </span>
+          </button>
+        )}
+      </section>
+
+      <button type="button" className="primary-action" onClick={onBack}>
+        <img src={checkIcon} alt="" aria-hidden="true" />
+        <span>Salvar bloco</span>
+      </button>
+      <p className="save-helper">
+        {block.name || 'O bloco'} é salvo em {mesocycle.name || 'este mesociclo'} a cada alteração.
+      </p>
+    </Screen>
+  )
+}

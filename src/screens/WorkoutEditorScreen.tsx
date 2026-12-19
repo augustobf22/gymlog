@@ -1,0 +1,257 @@
+import { useState } from 'react'
+import checkIcon from '../assets/figma/check.svg'
+import pencilIcon from '../assets/figma/pencil.svg'
+import plusIcon from '../assets/figma/plus.svg'
+import {
+  DEFAULT_DELOAD_MUSCLE_GROUPS,
+  createSlot,
+  moveItem,
+  removeAt,
+  replaceAt,
+  type Exercise,
+  type NewExercise,
+  type Slot,
+  type Workout,
+} from '../domain'
+import { ExercisePicker } from '../components/ExercisePicker'
+import { BackLink, Screen } from '../components/Screen'
+
+/**
+ * Edita um treino do template: nome e vagas por grupo muscular.
+ * Vaga "livre": o exercício é escolhido na hora do treino. Vaga "fixa": é sempre o mesmo.
+ * Serve tanto para os treinos de um bloco quanto para os do deload.
+ */
+export function WorkoutEditorScreen({
+  workout,
+  exercises,
+  backLabel,
+  eyebrow,
+  onBack,
+  onChange,
+  onCreateExercise,
+}: {
+  workout: Workout
+  exercises: Exercise[]
+  backLabel: string
+  eyebrow: string
+  onBack: () => void
+  onChange: (workout: Workout) => void
+  onCreateExercise: (input: NewExercise) => Exercise
+}) {
+  const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [pickerSlotId, setPickerSlotId] = useState<string | null>(null)
+
+  const exerciseById = (id: string | null) =>
+    id ? exercises.find((exercise) => exercise.id === id) : undefined
+
+  const updateSlot = (slotId: string, update: Partial<Slot>) => {
+    onChange({
+      ...workout,
+      slots: workout.slots.map((slot) => (slot.id === slotId ? { ...slot, ...update } : slot)),
+    })
+  }
+
+  const addSlot = () => {
+    const slot = createSlot('')
+    onChange({ ...workout, slots: [...workout.slots, slot] })
+    setExpandedId(slot.id)
+  }
+
+  const setMode = (slot: Slot, mode: Slot['mode']) => {
+    updateSlot(slot.id, { mode })
+    if (mode === 'fixed' && !slot.exerciseId) setPickerSlotId(slot.id)
+  }
+
+  const pickerSlot = workout.slots.find((slot) => slot.id === pickerSlotId)
+  const knownGroups = Array.from(
+    new Set([
+      ...DEFAULT_DELOAD_MUSCLE_GROUPS,
+      ...exercises.map((exercise) => exercise.muscleGroup),
+    ]),
+  )
+
+  return (
+    <Screen>
+      <BackLink label={backLabel} onClick={onBack} />
+
+      <section className="cycle-header-block">
+        <div className="cycle-label">{eyebrow}</div>
+        <div className="cycle-name-row">
+          <input
+            aria-label="Nome do treino"
+            className="cycle-name-input bigger"
+            value={workout.name}
+            placeholder="Nome do treino"
+            onChange={(event) => onChange({ ...workout, name: event.target.value })}
+          />
+          <img className="name-pencil" src={pencilIcon} alt="" aria-hidden="true" />
+        </div>
+      </section>
+
+      <p className="cycle-description">
+        Uma vaga por grupo muscular. Deixe-a livre ou fixe um exercício.
+      </p>
+
+      <section className="mesocycle-section">
+        <h2>Vagas por grupo muscular</h2>
+
+        {workout.slots.length === 0 && (
+          <div className="empty-card">
+            <p>Nenhuma vaga ainda. Adicione a primeira.</p>
+          </div>
+        )}
+
+        <ul className="slot-list">
+          {workout.slots.map((slot, index) => {
+            const expanded = expandedId === slot.id
+            const exercise = exerciseById(slot.exerciseId)
+            return (
+              <li className={`slot-row${expanded ? ' expanded' : ''}`} key={slot.id}>
+                <div className="slot-summary">
+                  <button
+                    type="button"
+                    className="slot-open"
+                    aria-expanded={expanded}
+                    aria-label={`Editar vaga ${slot.muscleGroup || index + 1}`}
+                    onClick={() => setExpandedId(expanded ? null : slot.id)}
+                  >
+                    <span className="slot-copy">
+                      <strong>{slot.muscleGroup || 'Novo grupo'}</strong>
+                      {slot.mode === 'fixed' && exercise && <small>{exercise.name}</small>}
+                    </span>
+                    <span className={`slot-badge ${slot.mode}`}>
+                      {slot.mode === 'fixed' ? 'Fixo' : 'Livre'}
+                    </span>
+                    <img src={pencilIcon} alt="" aria-hidden="true" className="slot-pencil" />
+                  </button>
+                </div>
+
+                {expanded && (
+                  <div className="slot-editor">
+                    <label className="slot-field">
+                      <span>Grupo muscular</span>
+                      <input
+                        type="text"
+                        list="muscle-groups"
+                        value={slot.muscleGroup}
+                        placeholder="Ex.: Costas"
+                        onChange={(event) => updateSlot(slot.id, { muscleGroup: event.target.value })}
+                      />
+                    </label>
+
+                    <div className="segmented" role="group" aria-label="Tipo da vaga">
+                      <button
+                        type="button"
+                        aria-pressed={slot.mode === 'free'}
+                        onClick={() => setMode(slot, 'free')}
+                      >
+                        Livre
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={slot.mode === 'fixed'}
+                        onClick={() => setMode(slot, 'fixed')}
+                      >
+                        Fixo
+                      </button>
+                    </div>
+
+                    {slot.mode === 'free' ? (
+                      <p className="slot-hint">
+                        Você escolhe o exercício na hora do treino.
+                        {exercise && <> Última escolha: <strong>{exercise.name}</strong>.</>}
+                      </p>
+                    ) : (
+                      <button
+                        type="button"
+                        className="slot-exercise-button"
+                        onClick={() => setPickerSlotId(slot.id)}
+                      >
+                        {exercise ? exercise.name : 'Escolher exercício'}
+                        <span aria-hidden="true">›</span>
+                      </button>
+                    )}
+
+                    <div className="slot-actions">
+                      <button
+                        type="button"
+                        aria-label="Mover vaga para cima"
+                        disabled={index === 0}
+                        onClick={() =>
+                          onChange({ ...workout, slots: moveItem(workout.slots, index, index - 1) })
+                        }
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Mover vaga para baixo"
+                        disabled={index === workout.slots.length - 1}
+                        onClick={() =>
+                          onChange({ ...workout, slots: moveItem(workout.slots, index, index + 1) })
+                        }
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        className="delete-action"
+                        onClick={() => {
+                          onChange({ ...workout, slots: removeAt(workout.slots, index) })
+                          setExpandedId(null)
+                        }}
+                      >
+                        Remover vaga
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+
+        <datalist id="muscle-groups">
+          {knownGroups.map((group) => (
+            <option value={group} key={group} />
+          ))}
+        </datalist>
+
+        <button type="button" className="secondary-action" onClick={addSlot}>
+          <img src={plusIcon} alt="" aria-hidden="true" />
+          <span>Adicionar vaga</span>
+        </button>
+      </section>
+
+      <button type="button" className="primary-action" onClick={onBack}>
+        <img src={checkIcon} alt="" aria-hidden="true" />
+        <span>Salvar treino</span>
+      </button>
+
+      {pickerSlot && (
+        <ExercisePicker
+          muscleGroup={pickerSlot.muscleGroup}
+          exercises={exercises}
+          selectedId={pickerSlot.exerciseId}
+          onClose={() => setPickerSlotId(null)}
+          onCreate={onCreateExercise}
+          onPick={(exercise) => {
+            onChange({
+              ...workout,
+              slots: replaceAt(
+                workout.slots,
+                workout.slots.findIndex((slot) => slot.id === pickerSlot.id),
+                {
+                  ...pickerSlot,
+                  exerciseId: exercise.id,
+                  muscleGroup: pickerSlot.muscleGroup || exercise.muscleGroup,
+                },
+              ),
+            })
+            setPickerSlotId(null)
+          }}
+        />
+      )}
+    </Screen>
+  )
+}

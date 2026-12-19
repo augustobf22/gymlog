@@ -1,7 +1,7 @@
 # Modelo de dados (versão 2)
 
-Tudo aqui é TypeScript puro, sem React, e ainda **não está ligado ao `App.tsx`**.
-O app atual continua lendo e gravando o formato antigo (`gymlog:cycles`).
+Tudo aqui é TypeScript puro, sem React. O app lê e grava este formato em `gymlog:data`
+(`src/state/useAppData.ts`); os dados do formato antigo são migrados automaticamente na primeira abertura.
 
 ## Hierarquia
 
@@ -34,6 +34,8 @@ exercício da biblioteca (`Exercise`), que é arquivado, nunca apagado.
 | --- | --- |
 | `types.ts` | Todos os tipos. |
 | `factories.ts` | `newId`, `createBlock`, `createDeloadTemplate`, etc. |
+| `edit.ts` | Edição pura do plano: `resizeWeeks`, `resizeWorkouts`, `resizeSeries`, `moveItem`, `findOrCreateExercise`. |
+| `text.ts` | `slug`: normaliza texto (sem acentos/maiúsculas) para comparar nomes. |
 | `plan.ts` | Contagem de semanas, `flattenPlan`, `getPlanProgress` (próximo treino e barra de progresso), `planIssues`. |
 | `validate.ts` | Guardas de tipo para validar o que vem do `localStorage`. |
 | `legacy.ts` | Tipos e leitura do formato antigo. |

@@ -23,6 +23,13 @@ export function cycleWeekCount(cycle: TrainingCycle): number {
   return cycle.mesocycles.reduce((total, mesocycle) => total + mesocycleWeekCount(mesocycle), 0)
 }
 
+/** Treinos de um bloco no ciclo todo: semanas de trabalho + o deload (se o ciclo tiver template). */
+export function blockWorkoutTotal(block: Block, cycle: TrainingCycle): number {
+  const work = block.weeks.length * block.workouts.length
+  const deload = block.deload && cycle.deload ? cycle.deload.workouts.length : 0
+  return work + deload
+}
+
 /* ---------- Plano linearizado ---------- */
 
 /** Um treino do plano em ordem de execução, já com a prescrição da semana resolvida. */

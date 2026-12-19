@@ -1,4 +1,5 @@
 import { normalizeLength } from './factories'
+import { slug } from './text'
 import type {
   LegacyCycle,
   LegacyExercise,
@@ -167,15 +168,6 @@ export function splitDetail(detail: string): { muscleGroup: string; equipment: s
 }
 
 /* ---------- Biblioteca de exercícios (sem duplicatas) ---------- */
-
-function slug(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-}
 
 type ExerciseInput = Omit<Exercise, 'id' | 'archived'>
 

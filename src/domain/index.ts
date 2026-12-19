@@ -1,5 +1,6 @@
 export type * from './types'
 export * from './factories'
+export * from './edit'
 export * from './plan'
 export * from './storage'
 export { isAppData } from './validate'
