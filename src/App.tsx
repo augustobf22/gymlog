@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState, type ReactElement } from 'react'
 import './App.css'
 import './styles/plan.css'
 
@@ -31,6 +31,10 @@ import {
 import { BlockScreen } from './screens/BlockScreen'
 import { CycleFormScreen } from './screens/CycleFormScreen'
 import { CycleScreen } from './screens/CycleScreen'
+import { MenuContext } from './components/MenuContext'
+import { MenuDrawer } from './components/MenuDrawer'
+import { CalendarScreen } from './screens/CalendarScreen'
+import { ChecklistScreen } from './screens/ChecklistScreen'
 import { HomeScreen } from './screens/HomeScreen'
 import { SessionScreen } from './screens/SessionScreen'
 import { DeloadScreen } from './screens/DeloadScreen'
@@ -48,10 +52,11 @@ export default function App() {
   )
   // Referência de "agora" para textos como "ontem"; atualizada a cada troca de tela.
   const [nowMs, setNowMs] = useState(() => Date.now())
-  const go = (next: Route) => {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const go = useCallback((next: Route) => {
     setNowMs(Date.now())
     setRoute(next)
-  }
+  }, [])
 
   /* ---------- Escrita (cada alteração já é gravada) ---------- */
 
@@ -157,6 +162,31 @@ export default function App() {
       ? mesocycle.blocks.find((item) => item.id === route.blockId)
       : undefined
 
+  const renderScreen = (): ReactElement => {
+  if (route.name === 'checklist') {
+    const run = activeRun(data.runs)
+    const runCycle = run ? (data.cycles.find((item) => item.id === run.cycleId) ?? null) : null
+    return (
+      <ChecklistScreen
+        cycle={runCycle}
+        runId={runCycle && run ? run.id : null}
+        sessions={data.sessions}
+        onBack={() => go({ name: 'home' })}
+      />
+    )
+  }
+
+  if (route.name === 'calendar') {
+    return (
+      <CalendarScreen
+        sessions={data.sessions}
+        exercises={data.exercises}
+        nowMs={nowMs}
+        onBack={() => go({ name: 'home' })}
+      />
+    )
+  }
+
   if (route.name === 'home') {
     const run = activeRun(data.runs)
     const runCycle = run ? (data.cycles.find((item) => item.id === run.cycleId) ?? null) : null
@@ -173,6 +203,7 @@ export default function App() {
         onResume={(session) => go({ name: 'session', sessionId: session.id })}
         onSkip={skipWorkout}
         onFinishRun={finishRun}
+        onOpenChecklist={() => go({ name: 'checklist' })}
       />
     )
   }
@@ -439,5 +470,29 @@ export default function App() {
       onOpenCycle={(cycleId) => setRoute({ name: 'cycle', cycleId })}
       onNavigate={(tab) => go(tab === 'home' ? { name: 'home' } : { name: 'start' })}
     />
+  )
+  }
+
+  const menuItems = [
+    { id: 'home', label: 'Hoje', hint: 'Próximo treino e progresso' },
+    { id: 'checklist', label: 'Treinos do ciclo', hint: 'O que já foi feito e o que falta' },
+    { id: 'calendar', label: 'Calendário', hint: 'Histórico dos treinos feitos' },
+    { id: 'start', label: 'Plano', hint: 'Montar e editar ciclos' },
+  ]
+
+  return (
+    <MenuContext.Provider value={() => setMenuOpen(true)}>
+      {renderScreen()}
+      {menuOpen && (
+        <MenuDrawer
+          items={menuItems}
+          onClose={() => setMenuOpen(false)}
+          onSelect={(id) => {
+            setMenuOpen(false)
+            go({ name: id } as Route)
+          }}
+        />
+      )}
+    </MenuContext.Provider>
   )
 }

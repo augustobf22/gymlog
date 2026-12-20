@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import checkIcon from '../assets/figma/workout-check.svg'
 import chevronDown from '../assets/figma/workout-chevron-down.svg'
 import chevronUp from '../assets/figma/workout-chevron-up.svg'
@@ -11,6 +11,7 @@ import {
   previousPerformance,
   removeLoggedExercise,
   sessionProgress,
+  setWeightFrom,
   swapExercise,
   unresolvedExercises,
   updateLoggedSet,
@@ -24,6 +25,7 @@ import {
 import { BackLink, Screen } from '../components/Screen'
 import { EditableNumber } from '../components/NumericField'
 import { ExercisePicker } from '../components/ExercisePicker'
+import { useHoldRepeat } from '../hooks/useHoldRepeat'
 import { formatClock, plural } from '../lib/format'
 
 type PickerTarget = { kind: 'slot'; slotId: Id; muscleGroup: string } | { kind: 'extra' }
@@ -44,9 +46,23 @@ function Stepper({
   onChange: (value: number) => void
 }) {
   const round = (n: number) => Math.round(n * 100) / 100
+  // Valor "em voo": segurar o botão dispara vários passos antes de a tela re-renderizar.
+  const current = useRef(value)
+  useEffect(() => {
+    current.current = value
+  })
+  const nudge = (delta: number) => {
+    const next = Math.min(max, Math.max(0, round(current.current + delta)))
+    if (next === current.current) return
+    current.current = next
+    onChange(next)
+  }
+  const minus = useHoldRepeat(() => nudge(-step))
+  const plus = useHoldRepeat(() => nudge(step))
+
   return (
     <div className="set-stepper">
-      <button type="button" aria-label={`Diminuir ${label}`} onClick={() => onChange(Math.max(0, round(value - step)))}>
+      <button type="button" aria-label={`Diminuir ${label}`} {...minus}>
         −
       </button>
       <EditableNumber
@@ -60,7 +76,7 @@ function Stepper({
         onChange={onChange}
       />
       <small>{unit}</small>
-      <button type="button" aria-label={`Aumentar ${label}`} onClick={() => onChange(Math.min(max, round(value + step)))}>
+      <button type="button" aria-label={`Aumentar ${label}`} {...plus}>
         +
       </button>
     </div>
@@ -311,10 +327,10 @@ export function SessionScreen({
                             label={`Carga da série ${index + 1}`}
                             value={set.weight}
                             unit={exercise?.weightUnit ?? 'kg'}
-                            step={2.5}
+                            step={1}
                             max={999}
                             onChange={(weight) =>
-                              onChange(updateLoggedSet(session, logged.slotId, index, { weight }))
+                              onChange(setWeightFrom(session, logged.slotId, index, weight))
                             }
                           />
                           <button

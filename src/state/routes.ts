@@ -1,6 +1,8 @@
 /** Telas do app. Cada uma só guarda ids: os dados vêm sempre do estado atual. */
 export type Route =
   | { name: 'home' }
+  | { name: 'checklist' }
+  | { name: 'calendar' }
   | { name: 'session'; sessionId: string }
   | { name: 'start' }
   | { name: 'cycle-form' }

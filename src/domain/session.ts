@@ -314,3 +314,29 @@ export function stepForSession(steps: PlanStep[], session: WorkoutSession): Plan
   const key = positionKey(session.position)
   return steps.find((step) => step.key === key)
 }
+
+/**
+ * Altera a carga de uma série e a repete nas séries seguintes que ainda não foram
+ * marcadas. As anteriores e as já feitas não mudam; cada série seguinte pode ser
+ * editada depois sem afetar as de trás.
+ */
+export function setWeightFrom(
+  session: WorkoutSession,
+  slotId: Id,
+  setIndex: number,
+  weight: number,
+): WorkoutSession {
+  return {
+    ...session,
+    exercises: session.exercises.map((logged) =>
+      logged.slotId === slotId
+        ? {
+            ...logged,
+            sets: logged.sets.map((set, index) =>
+              index === setIndex || (index > setIndex && !set.completed) ? { ...set, weight } : set,
+            ),
+          }
+        : logged,
+    ),
+  }
+}
