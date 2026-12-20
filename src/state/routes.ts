@@ -3,6 +3,8 @@ export type Route =
   | { name: 'home' }
   | { name: 'checklist' }
   | { name: 'calendar' }
+  | { name: 'exercises' }
+  | { name: 'exercise'; exerciseId: string; from: 'calendar' | 'exercises' }
   | { name: 'session'; sessionId: string }
   | { name: 'start' }
   | { name: 'cycle-form' }

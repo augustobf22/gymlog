@@ -1,9 +1,10 @@
 import checkIcon from '../assets/figma/check.svg'
 import layersIcon from '../assets/figma/layers.svg'
 import { plural } from '../lib/format'
-import type { DeloadTemplate } from '../domain'
+import { moveItem, type DeloadTemplate } from '../domain'
 import { PrescriptionFields } from '../components/PrescriptionFields'
 import { BackLink, Screen } from '../components/Screen'
+import { SortableList } from '../components/SortableList'
 
 export function DeloadScreen({
   cycleName,
@@ -57,9 +58,14 @@ export function DeloadScreen({
             <p className="section-hint">
               {plural(deload.workouts.length, 'treino full body', 'treinos full body')} por semana.
             </p>
-            <div className="mesocycle-list-preview card-list">
-              {deload.workouts.map((workout, index) => (
-                <article className="mini-card" key={workout.id}>
+            <SortableList
+              className="mesocycle-list-preview card-list"
+              items={deload.workouts}
+              onMove={(from, to) => onChange({ ...deload, workouts: moveItem(deload.workouts, from, to) })}
+              itemClassName={() => 'sortable-item'}
+              render={(workout, index, handle) => (
+                <article className="mini-card">
+                  {handle}
                   <button
                     type="button"
                     className="mini-card-open"
@@ -76,8 +82,8 @@ export function DeloadScreen({
                     </span>
                   </button>
                 </article>
-              ))}
-            </div>
+              )}
+            />
           </section>
 
           <section className="mesocycle-section">

@@ -14,6 +14,7 @@ import {
   type Workout,
 } from '../domain'
 import { ExercisePicker } from '../components/ExercisePicker'
+import { SortableList } from '../components/SortableList'
 import { BackLink, Screen } from '../components/Screen'
 
 /**
@@ -101,13 +102,19 @@ export function WorkoutEditorScreen({
           </div>
         )}
 
-        <ul className="slot-list">
-          {workout.slots.map((slot, index) => {
+        <SortableList
+          as="ul"
+          className="slot-list"
+          items={workout.slots}
+          onMove={(from, to) => onChange({ ...workout, slots: moveItem(workout.slots, from, to) })}
+          itemClassName={(slot) => `slot-row${expandedId === slot.id ? ' expanded' : ''}`}
+          render={(slot, index, handle) => {
             const expanded = expandedId === slot.id
             const exercise = exerciseById(slot.exerciseId)
             return (
-              <li className={`slot-row${expanded ? ' expanded' : ''}`} key={slot.id}>
+              <>
                 <div className="slot-summary">
+                  {handle}
                   <button
                     type="button"
                     className="slot-open"
@@ -206,10 +213,10 @@ export function WorkoutEditorScreen({
                     </div>
                   </div>
                 )}
-              </li>
+              </>
             )
-          })}
-        </ul>
+          }}
+        />
 
         <datalist id="muscle-groups">
           {knownGroups.map((group) => (

@@ -10,6 +10,7 @@ import {
   activeRun,
   createRun,
   createWorkout,
+  moveItem,
   findOrCreateExercise,
   finishSession,
   flattenPlan,
@@ -34,6 +35,8 @@ import { CycleScreen } from './screens/CycleScreen'
 import { MenuContext } from './components/MenuContext'
 import { MenuDrawer } from './components/MenuDrawer'
 import { CalendarScreen } from './screens/CalendarScreen'
+import { ExerciseScreen } from './screens/ExerciseScreen'
+import { ExercisesScreen } from './screens/ExercisesScreen'
 import { ChecklistScreen } from './screens/ChecklistScreen'
 import { HomeScreen } from './screens/HomeScreen'
 import { SessionScreen } from './screens/SessionScreen'
@@ -179,10 +182,36 @@ export default function App() {
   if (route.name === 'calendar') {
     return (
       <CalendarScreen
+        cycles={data.cycles}
         sessions={data.sessions}
         exercises={data.exercises}
         nowMs={nowMs}
+        onOpenExercise={(exerciseId) => go({ name: 'exercise', exerciseId, from: 'calendar' })}
         onBack={() => go({ name: 'home' })}
+      />
+    )
+  }
+
+  if (route.name === 'exercises') {
+    return (
+      <ExercisesScreen
+        sessions={data.sessions}
+        exercises={data.exercises}
+        nowMs={nowMs}
+        onOpen={(exerciseId) => go({ name: 'exercise', exerciseId, from: 'exercises' })}
+        onBack={() => go({ name: 'home' })}
+      />
+    )
+  }
+
+  if (route.name === 'exercise') {
+    return (
+      <ExerciseScreen
+        key={route.exerciseId}
+        exercise={data.exercises.find((item) => item.id === route.exerciseId)}
+        sessions={data.sessions}
+        backLabel={route.from === 'calendar' ? 'Calendário' : 'Evolução'}
+        onBack={() => go({ name: route.from })}
       />
     )
   }
@@ -384,6 +413,14 @@ export default function App() {
               mapMesocycle(current, mesocycle.id, (item) => ({ ...item, name })),
             )
           }
+          onMoveBlock={(from, to) =>
+            updateCycle(cycle.id, (current) =>
+              mapMesocycle(current, mesocycle.id, (item) => ({
+                ...item,
+                blocks: moveItem(item.blocks, from, to),
+              })),
+            )
+          }
           onAddBlock={() => {
             const created = createBlock(`Bloco ${mesocycle.blocks.length + 1}`, [
               createWorkout('Treino 1'),
@@ -449,6 +486,12 @@ export default function App() {
             mesocycles: current.mesocycles.filter((item) => item.id !== mesocycleId),
           }))
         }}
+        onMoveMesocycle={(from, to) =>
+          updateCycle(cycle.id, (current) => ({
+            ...current,
+            mesocycles: moveItem(current.mesocycles, from, to),
+          }))
+        }
         onOpenDeload={() => setRoute({ name: 'deload', cycleId: cycle.id })}
         issues={planIssues(cycle)}
         hasActiveRun={activeRun(data.runs, cycle.id) !== null}
@@ -477,6 +520,7 @@ export default function App() {
     { id: 'home', label: 'Hoje', hint: 'Próximo treino e progresso' },
     { id: 'checklist', label: 'Treinos do ciclo', hint: 'O que já foi feito e o que falta' },
     { id: 'calendar', label: 'Calendário', hint: 'Histórico dos treinos feitos' },
+    { id: 'exercises', label: 'Evolução', hint: 'Gráfico de carga por exercício' },
     { id: 'start', label: 'Plano', hint: 'Montar e editar ciclos' },
   ]
 

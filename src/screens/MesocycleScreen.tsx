@@ -5,6 +5,7 @@ import plusIcon from '../assets/figma/plus.svg'
 import { blockWeekCount, type Mesocycle } from '../domain'
 import { plural } from '../lib/format'
 import { BackLink, Screen } from '../components/Screen'
+import { SortableList } from '../components/SortableList'
 
 export function MesocycleScreen({
   cycleName,
@@ -14,6 +15,7 @@ export function MesocycleScreen({
   onAddBlock,
   onOpenBlock,
   onDeleteBlock,
+  onMoveBlock,
 }: {
   cycleName: string
   mesocycle: Mesocycle
@@ -22,6 +24,7 @@ export function MesocycleScreen({
   onAddBlock: () => void
   onOpenBlock: (id: string) => void
   onDeleteBlock: (id: string) => void
+  onMoveBlock: (from: number, to: number) => void
 }) {
   return (
     <Screen>
@@ -58,9 +61,14 @@ export function MesocycleScreen({
             <p>Adicione um bloco a este mesociclo.</p>
           </div>
         ) : (
-          <div className="mesocycle-list-preview card-list">
-            {mesocycle.blocks.map((block, index) => (
-              <article className="mini-card" key={block.id}>
+          <SortableList
+            className="mesocycle-list-preview card-list"
+            items={mesocycle.blocks}
+            onMove={onMoveBlock}
+            itemClassName={() => 'sortable-item'}
+            render={(block, index, handle) => (
+              <article className="mini-card">
+                {handle}
                 <button
                   type="button"
                   className="mini-card-open"
@@ -92,8 +100,8 @@ export function MesocycleScreen({
                   </button>
                 </div>
               </article>
-            ))}
-          </div>
+            )}
+          />
         )}
 
         <button type="button" className="secondary-action" onClick={onAddBlock}>

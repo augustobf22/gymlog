@@ -1,8 +1,29 @@
 import { useState } from 'react'
-import type { Exercise, WorkoutSession } from '../domain'
-import { dayKey, monthGrid, sessionsByDay } from '../lib/calendar'
+import type { Exercise, TrainingCycle, WorkoutSession } from '../domain'
+import { dayKey, monthGrid, sessionsByDay, weekStreak } from '../lib/calendar'
 import { plural } from '../lib/format'
 import { BackLink, Screen } from '../components/Screen'
+
+const PALETTE = ['#c4f36b', '#7cc4ff', '#ffb86b', '#f08fc0', '#b9a0ff']
+
+type Phase = { name: string; color: string; goal: number }
+
+/** Cor, nome e meta semanal (treinos por semana) do mesociclo em que a sessão aconteceu. */
+function phaseOf(cycles: TrainingCycle[], session: WorkoutSession): Phase {
+  const cycle = cycles.find((item) => item.id === session.cycleId)
+  const index = cycle?.mesocycles.findIndex((item) => item.id === session.position.mesocycleId) ?? -1
+  const mesocycle = index >= 0 ? cycle?.mesocycles[index] : undefined
+  const block = mesocycle?.blocks.find((item) => item.id === session.position.blockId)
+  const goal =
+    session.position.week.kind === 'deload'
+      ? (cycle?.deload?.workouts.length ?? 1)
+      : (block?.workouts.length ?? 1)
+  return {
+    name: mesocycle?.name ?? 'Treino',
+    color: PALETTE[(index >= 0 ? index : 0) % PALETTE.length],
+    goal,
+  }
+}
 
 const WEEKDAYS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
 const MONTHS = [
@@ -12,14 +33,18 @@ const MONTHS = [
 
 /** Calendário mensal com os dias treinados; tocar num dia mostra o que foi feito. */
 export function CalendarScreen({
+  cycles,
   sessions,
   exercises,
   nowMs,
+  onOpenExercise,
   onBack,
 }: {
+  cycles: TrainingCycle[]
   sessions: WorkoutSession[]
   exercises: Exercise[]
   nowMs: number
+  onOpenExercise: (exerciseId: string) => void
   onBack: () => void
 }) {
   const [view, setView] = useState(() => {
@@ -41,6 +66,16 @@ export function CalendarScreen({
     const next = new Date(view.year, view.month + delta, 1)
     setView({ year: next.getFullYear(), month: next.getMonth() })
     setSelected(null)
+  }
+
+  const latest = [...byDay.values()].flat().sort((a, b) => (b.finishedAt ?? '').localeCompare(a.finishedAt ?? ''))[0]
+  const goal = latest ? phaseOf(cycles, latest).goal : 1
+  const { streak, thisWeek } = weekStreak(sessions, goal, nowMs)
+
+  const legend = new Map<string, string>()
+  for (const [, list] of monthDays) for (const session of list) {
+    const phase = phaseOf(cycles, session)
+    legend.set(phase.name, phase.color)
   }
 
   const exerciseName = (id: string | null) =>
@@ -66,6 +101,17 @@ export function CalendarScreen({
         </button>
       </header>
 
+      <div className="calendar-stats">
+        <div>
+          <strong>{thisWeek}/{goal}</strong>
+          <small>treinos nesta semana</small>
+        </div>
+        <div>
+          <strong>{streak}</strong>
+          <small>{streak === 1 ? 'semana seguida' : 'semanas seguidas'} na meta</small>
+        </div>
+      </div>
+
       <div className="calendar-grid" role="grid" aria-label="Calendário de treinos">
         {WEEKDAYS.map((label, index) => (
           <span key={index} className="calendar-weekday" aria-hidden="true">
@@ -86,11 +132,28 @@ export function CalendarScreen({
               onClick={() => setSelected(key)}
             >
               {day}
-              {count > 0 && <i aria-hidden="true" />}
+              {count > 0 && (
+                <span className="dots" aria-hidden="true">
+                  {(byDay.get(key) ?? []).slice(0, 3).map((session) => (
+                    <i key={session.id} style={{ ['--dot' as string]: phaseOf(cycles, session).color }} />
+                  ))}
+                </span>
+              )}
             </button>
           )
         })}
       </div>
+
+      {legend.size > 0 && (
+        <ul className="calendar-legend" aria-label="Legenda das cores">
+          {[...legend].map(([name, color]) => (
+            <li key={name}>
+              <i style={{ background: color }} aria-hidden="true" />
+              {name}
+            </li>
+          ))}
+        </ul>
+      )}
 
       {selected && (
         <section className="calendar-detail" aria-live="polite">
@@ -111,17 +174,25 @@ export function CalendarScreen({
                 <article key={session.id} className="calendar-session">
                   <h2>{session.workoutName}</h2>
                   <p>
-                    {plural(sets, 'série', 'séries')}
+                    {phaseOf(cycles, session).name} · {plural(sets, 'série', 'séries')}
                     {minutes !== null && minutes < 600 ? ` · ${minutes} min` : ''}
                     {volume > 0 ? ` · ${Math.round(volume).toLocaleString('pt-BR')} kg de volume` : ''}
                   </p>
                   <ul>
                     {session.exercises.map((logged) => (
                       <li key={logged.slotId}>
-                        <span>{exerciseName(logged.exerciseId)}</span>
-                        <small>
-                          {logged.sets.map((set) => `${set.weight}×${set.reps}`).join(' · ')}
-                        </small>
+                        <button
+                          type="button"
+                          className="exercise-link"
+                          disabled={!logged.exerciseId}
+                          onClick={() => logged.exerciseId && onOpenExercise(logged.exerciseId)}
+                          aria-label={`Ver evolução de ${exerciseName(logged.exerciseId)}`}
+                        >
+                          <span>{exerciseName(logged.exerciseId)} ›</span>
+                          <small>
+                            {logged.sets.map((set) => `${set.weight}×${set.reps}`).join(' · ')}
+                          </small>
+                        </button>
                       </li>
                     ))}
                   </ul>

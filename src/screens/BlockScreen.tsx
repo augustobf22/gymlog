@@ -5,6 +5,7 @@ import pencilIcon from '../assets/figma/pencil.svg'
 import {
   blockWeekCount,
   blockWorkoutTotal,
+  moveItem,
   replaceAt,
   resizeWeeks,
   resizeWorkouts,
@@ -16,6 +17,7 @@ import { plural } from '../lib/format'
 import { NumericField } from '../components/NumericField'
 import { PrescriptionFields } from '../components/PrescriptionFields'
 import { BackLink, Screen } from '../components/Screen'
+import { SortableList } from '../components/SortableList'
 
 const MAX_WORK_WEEKS = 12
 const MAX_WORKOUTS = 7
@@ -128,9 +130,14 @@ export function BlockScreen({
         <p className="section-hint">
           Definidos uma vez e repetidos em todas as semanas de trabalho do bloco.
         </p>
-        <div className="mesocycle-list-preview card-list">
-          {block.workouts.map((workout, index) => (
-            <article className="mini-card" key={workout.id}>
+        <SortableList
+          className="mesocycle-list-preview card-list"
+          items={block.workouts}
+          onMove={(from, to) => onChange({ ...block, workouts: moveItem(block.workouts, from, to) })}
+          itemClassName={() => 'sortable-item'}
+          render={(workout, index, handle) => (
+            <article className="mini-card">
+              {handle}
               <button
                 type="button"
                 className="mini-card-open"
@@ -147,8 +154,8 @@ export function BlockScreen({
                 </span>
               </button>
             </article>
-          ))}
-        </div>
+          )}
+        />
       </section>
 
       <section className="mesocycle-section">

@@ -1229,3 +1229,295 @@
 .calendar-session li small {
   text-align: left;
 }
+
+/* ---------- Arrastar para reordenar ---------- */
+
+.drag-handle {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 44px;
+  margin-left: -8px;
+  color: #77816f;
+  font-size: 18px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.drag-handle:focus-visible {
+  outline: 2px solid rgba(196, 243, 107, 0.75);
+  border-radius: 6px;
+}
+
+.sortable-item {
+  list-style: none;
+}
+
+.dragging {
+  position: relative;
+  z-index: 5;
+  opacity: 0.92;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5));
+}
+
+.slot-summary {
+  display: flex;
+  align-items: center;
+}
+
+.slot-summary .slot-open {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+/* ---------- Accordion (treinos do ciclo) ---------- */
+
+.accordion {
+  border: 1px solid #30352d;
+  border-radius: 14px;
+  background: #1a1d19;
+}
+
+.accordion.open {
+  border-color: #3b4434;
+}
+
+.accordion-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 14px;
+  color: #f4f6ef;
+  text-align: left;
+}
+
+.accordion-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.accordion-copy strong {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.accordion-copy small {
+  color: #a4ac9e;
+  font-size: 11px;
+}
+
+.accordion-meter {
+  flex: 0 0 52px;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #30352d;
+}
+
+.accordion-meter span {
+  display: block;
+  height: 100%;
+  background: #c4f36b;
+}
+
+.accordion-chevron {
+  color: #a4ac9e;
+  font-size: 16px;
+}
+
+.accordion-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 14px 14px;
+}
+
+/* ---------- Evolução ---------- */
+
+.exercise-index-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exercise-index-item {
+  width: 100%;
+  color: #f4f6ef;
+  text-align: left;
+}
+
+.metric-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #30352d;
+  border-radius: 12px;
+}
+
+.metric-toggle button {
+  min-height: 40px;
+  border-radius: 9px;
+  color: #a4ac9e;
+  font-size: 13px;
+}
+
+.metric-toggle button[aria-pressed='true'] {
+  background: rgba(196, 243, 107, 0.14);
+  color: #c4f36b;
+  font-weight: 600;
+}
+
+.chart-card {
+  padding: 14px;
+  border: 1px solid #30352d;
+  border-radius: 14px;
+  background: #1a1d19;
+}
+
+.chart-headline {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 8px;
+  color: #f4f6ef;
+  text-align: left;
+}
+
+.chart-headline strong {
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.chart-headline span {
+  font-size: 12px;
+}
+
+.chart-headline .up {
+  color: #c4f36b;
+}
+
+.chart-headline .down {
+  color: #e98b82;
+}
+
+.line-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chart-grid {
+  stroke: #30352d;
+  stroke-width: 1;
+}
+
+.chart-label {
+  fill: #77816f;
+  font-size: 9px;
+}
+
+.chart-line {
+  stroke: #c4f36b;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.chart-dot {
+  fill: #c4f36b;
+}
+
+.calendar-session li button {
+  text-align: left;
+  color: inherit;
+}
+
+.exercise-link {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  padding: 6px 0;
+  color: #f4f6ef;
+  font-size: 13px;
+  text-align: left;
+}
+
+.exercise-link small {
+  color: #a4ac9e;
+  font-size: 11px;
+}
+
+.exercise-link:hover span,
+.exercise-link:focus-visible span {
+  color: #c4f36b;
+}
+
+.calendar-stats {
+  display: flex;
+  gap: 8px;
+}
+
+.calendar-stats > div {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #30352d;
+  border-radius: 12px;
+}
+
+.calendar-stats strong {
+  display: block;
+  color: #f4f6ef;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.calendar-stats small {
+  color: #a4ac9e;
+  font-size: 11px;
+}
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #a4ac9e;
+  font-size: 11px;
+}
+
+.calendar-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.calendar-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.calendar-day .dots {
+  position: absolute;
+  bottom: 5px;
+  display: flex;
+  gap: 2px;
+}
+
+.calendar-day .dots i {
+  position: static;
+  background: var(--dot, #c4f36b);
+}
