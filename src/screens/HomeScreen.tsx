@@ -32,6 +32,7 @@ export function HomeScreen({
   onResume,
   onSkip,
   onFinishRun,
+  onOpenChecklist,
 }: {
   /** Ciclo da execução em andamento (ou `null` se não há nenhuma). */
   cycle: TrainingCycle | null
@@ -45,6 +46,7 @@ export function HomeScreen({
   onResume: (session: WorkoutSession) => void
   onSkip: (step: PlanStep) => void
   onFinishRun: () => void
+  onOpenChecklist: () => void
 }) {
   const footer = <BottomNav active="home" onSelect={onNavigate} />
   const [pickedKey, setPickedKey] = useState<string | null>(null)
@@ -192,7 +194,12 @@ export function HomeScreen({
       </section>
 
       <section className="week-section">
-        <h2>{weekLabel(next)}</h2>
+        <div className="week-title">
+          <h2>{weekLabel(next)}</h2>
+          <button type="button" onClick={onOpenChecklist}>
+            Ver todos os treinos
+          </button>
+        </div>
         <ul className="week-chips">
           {sameWeek.map((step) => {
             const state = resolved.has(step.key)

@@ -878,6 +878,8 @@
 }
 
 .set-stepper button {
+  touch-action: manipulation;
+  user-select: none;
   flex: 0 0 28px;
   height: 100%;
   color: #c4f36b;
@@ -958,4 +960,618 @@
 .home-position,
 .session-title p {
   text-align: left;
+}
+
+/* ---------- Menu lateral ---------- */
+
+.drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(300px, 82vw);
+  height: 100%;
+  padding: 18px 16px;
+  border-right: 1px solid #30352d;
+  background: #101210;
+}
+
+.drawer header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: #f4f6ef;
+}
+
+.drawer ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.drawer li button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #30352d;
+  border-radius: 12px;
+  background: #1a1d19;
+  color: #f4f6ef;
+  text-align: left;
+}
+
+.drawer li small {
+  color: #a4ac9e;
+  font-size: 11px;
+}
+
+/* ---------- Treinos do ciclo ---------- */
+
+.week-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.week-title button {
+  color: #c4f36b;
+  font-size: 12px;
+}
+
+.checklist-group h2 {
+  margin: 0 0 8px;
+  color: #f4f6ef;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.checklist-group h2 small {
+  margin-left: 6px;
+  color: #77816f;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.checklist-group ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #30352d;
+  border-radius: 12px;
+  color: #f4f6ef;
+  font-size: 13px;
+}
+
+.checklist-item small {
+  margin-left: auto;
+  color: #a4ac9e;
+  font-size: 11px;
+}
+
+.checklist-item.next {
+  border-color: rgba(196, 243, 107, 0.5);
+}
+
+.checklist-dot {
+  display: inline-flex;
+  flex: 0 0 22px;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #4b5345;
+  border-radius: 50%;
+  color: #19220e;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.checklist-item.done .checklist-dot {
+  border-color: #c4f36b;
+  background: #c4f36b;
+}
+
+.checklist-item.done > span:nth-child(2) {
+  color: #a4ac9e;
+}
+
+/* ---------- Calendário ---------- */
+
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.calendar-head h1 {
+  margin: 0;
+  color: #f4f6ef;
+  font-size: 20px;
+  font-weight: 500;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.calendar-head p {
+  margin: 2px 0 0;
+  color: #a4ac9e;
+  font-size: 12px;
+  text-align: center;
+}
+
+.calendar-head button {
+  width: 44px;
+  height: 44px;
+  color: #c4f36b;
+  font-size: 24px;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.calendar-weekday {
+  padding-bottom: 4px;
+  color: #77816f;
+  font-size: 11px;
+  text-align: center;
+}
+
+.calendar-day {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #a4ac9e;
+  font-size: 13px;
+}
+
+.calendar-day i {
+  position: absolute;
+  bottom: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #c4f36b;
+}
+
+.calendar-day.trained {
+  background: rgba(196, 243, 107, 0.12);
+  color: #f4f6ef;
+}
+
+.calendar-day.today {
+  border-color: #4b5345;
+}
+
+.calendar-day.selected {
+  border-color: #c4f36b;
+}
+
+.calendar-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.calendar-session {
+  padding: 14px;
+  border: 1px solid #30352d;
+  border-radius: 14px;
+  background: #1a1d19;
+}
+
+.calendar-session h2 {
+  margin: 0;
+  color: #f4f6ef;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.calendar-session p {
+  margin: 2px 0 10px;
+  color: #a4ac9e;
+  font-size: 12px;
+  text-align: left;
+}
+
+.calendar-session ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calendar-session li {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 13px;
+}
+
+.calendar-session li small {
+  color: #a4ac9e;
+  font-size: 11px;
+}
+
+.calendar-session li,
+.calendar-session li small {
+  text-align: left;
+}
+
+/* ---------- Arrastar para reordenar ---------- */
+
+.drag-handle {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 44px;
+  margin-left: -8px;
+  color: #77816f;
+  font-size: 18px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.drag-handle:focus-visible {
+  outline: 2px solid rgba(196, 243, 107, 0.75);
+  border-radius: 6px;
+}
+
+.sortable-item {
+  list-style: none;
+}
+
+.dragging {
+  position: relative;
+  z-index: 5;
+  opacity: 0.92;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5));
+}
+
+.slot-summary {
+  display: flex;
+  align-items: center;
+}
+
+.slot-summary .slot-open {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+/* ---------- Accordion (treinos do ciclo) ---------- */
+
+.accordion {
+  border: 1px solid #30352d;
+  border-radius: 14px;
+  background: #1a1d19;
+}
+
+.accordion.open {
+  border-color: #3b4434;
+}
+
+.accordion-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 14px;
+  color: #f4f6ef;
+  text-align: left;
+}
+
+.accordion-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.accordion-copy strong {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.accordion-copy small {
+  color: #a4ac9e;
+  font-size: 11px;
+}
+
+.accordion-meter {
+  flex: 0 0 52px;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #30352d;
+}
+
+.accordion-meter span {
+  display: block;
+  height: 100%;
+  background: #c4f36b;
+}
+
+.accordion-chevron {
+  color: #a4ac9e;
+  font-size: 16px;
+}
+
+.accordion-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 14px 14px;
+}
+
+/* ---------- Evolução ---------- */
+
+.exercise-index-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exercise-index-item {
+  width: 100%;
+  color: #f4f6ef;
+  text-align: left;
+}
+
+.metric-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #30352d;
+  border-radius: 12px;
+}
+
+.metric-toggle button {
+  min-height: 40px;
+  border-radius: 9px;
+  color: #a4ac9e;
+  font-size: 13px;
+}
+
+.metric-toggle button[aria-pressed='true'] {
+  background: rgba(196, 243, 107, 0.14);
+  color: #c4f36b;
+  font-weight: 600;
+}
+
+.chart-card {
+  padding: 14px;
+  border: 1px solid #30352d;
+  border-radius: 14px;
+  background: #1a1d19;
+}
+
+.chart-headline {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 8px;
+  color: #f4f6ef;
+  text-align: left;
+}
+
+.chart-headline strong {
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.chart-headline span {
+  font-size: 12px;
+}
+
+.chart-headline .up {
+  color: #c4f36b;
+}
+
+.chart-headline .down {
+  color: #e98b82;
+}
+
+.line-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chart-grid {
+  stroke: #30352d;
+  stroke-width: 1;
+}
+
+.chart-label {
+  fill: #77816f;
+  font-size: 9px;
+}
+
+.chart-line {
+  stroke: #c4f36b;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.chart-dot {
+  fill: #c4f36b;
+}
+
+.calendar-session li button {
+  text-align: left;
+  color: inherit;
+}
+
+.exercise-link {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  padding: 6px 0;
+  color: #f4f6ef;
+  font-size: 13px;
+  text-align: left;
+}
+
+.exercise-link small {
+  color: #a4ac9e;
+  font-size: 11px;
+}
+
+.exercise-link:hover span,
+.exercise-link:focus-visible span {
+  color: #c4f36b;
+}
+
+.calendar-stats {
+  display: flex;
+  gap: 8px;
+}
+
+.calendar-stats > div {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid #30352d;
+  border-radius: 12px;
+}
+
+.calendar-stats strong {
+  display: block;
+  color: #f4f6ef;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.calendar-stats small {
+  color: #a4ac9e;
+  font-size: 11px;
+}
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #a4ac9e;
+  font-size: 11px;
+}
+
+.calendar-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.calendar-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.calendar-day .dots {
+  position: absolute;
+  bottom: 5px;
+  display: flex;
+  gap: 2px;
+}
+
+.calendar-day .dots i {
+  position: static;
+  background: var(--dot, #c4f36b);
+}
+
+/* ---------- Backup ---------- */
+
+.backup-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid #30352d;
+  border-radius: 14px;
+  background: #1a1d19;
+}
+
+.backup-card h2 {
+  margin: 0;
+  color: #f4f6ef;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.backup-card p {
+  margin: 0;
+  color: #a4ac9e;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.backup-last {
+  color: #77816f;
+  font-size: 12px;
+}
+
+.backup-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid rgba(196, 243, 107, 0.4);
+  border-radius: 12px;
+  color: #f4f6ef;
+  text-align: left;
+}
+
+.backup-warning {
+  color: #e98b82 !important;
+}
+
+.backup-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }

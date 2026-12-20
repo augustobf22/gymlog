@@ -6,6 +6,7 @@ import plusIcon from '../assets/figma/plus.svg'
 import { cycleWeekCount, mesocycleWeekCount, type TrainingCycle } from '../domain'
 import { plural } from '../lib/format'
 import { BackLink, Screen } from '../components/Screen'
+import { SortableList } from '../components/SortableList'
 
 export function CycleScreen({
   cycle,
@@ -15,6 +16,7 @@ export function CycleScreen({
   onAddMesocycle,
   onOpenMesocycle,
   onDeleteMesocycle,
+  onMoveMesocycle,
   onOpenDeload,
   onDone,
   issues,
@@ -29,6 +31,7 @@ export function CycleScreen({
   onAddMesocycle: () => void
   onOpenMesocycle: (id: string) => void
   onDeleteMesocycle: (id: string) => void
+  onMoveMesocycle: (from: number, to: number) => void
   onOpenDeload: () => void
   onDone: () => void
   /** Problemas que impedem executar o plano. */
@@ -83,9 +86,14 @@ export function CycleScreen({
             <p>Adicione um mesociclo ao seu ciclo de treinos.</p>
           </div>
         ) : (
-          <div className="mesocycle-list-preview card-list">
-            {cycle.mesocycles.map((mesocycle, index) => (
-              <article className="mini-card" key={mesocycle.id}>
+          <SortableList
+            className="mesocycle-list-preview card-list"
+            items={cycle.mesocycles}
+            onMove={onMoveMesocycle}
+            itemClassName={() => 'sortable-item'}
+            render={(mesocycle, index, handle) => (
+              <article className="mini-card">
+                {handle}
                 <button
                   type="button"
                   className="mini-card-open"
@@ -117,8 +125,8 @@ export function CycleScreen({
                   </button>
                 </div>
               </article>
-            ))}
-          </div>
+            )}
+          />
         )}
 
         <button type="button" className="secondary-action" onClick={onAddMesocycle}>

@@ -23,6 +23,7 @@ import {
   removeLoggedExercise,
   seedSets,
   sessionProgress,
+  setWeightFrom,
   skipStep,
   startSession,
   stepForSession,
@@ -326,5 +327,28 @@ describe('helpers', () => {
     const session = startSession({ run, step: steps[1], exercises: lib.all(), sessions: [], now: T0 })
     expect(stepForSession(steps, session)?.key).toBe(steps[1].key)
     expect(stepForSession([], session)).toBeUndefined()
+  })
+})
+
+describe('setWeightFrom', () => {
+  it('propaga para as séries seguintes não marcadas, sem mexer nas anteriores', () => {
+    const { steps, run, lib } = setup()
+    let session = startSession({ run, step: steps[0], exercises: lib.all(), sessions: [], now: T0 })
+    const slotId = session.exercises[0].slotId
+
+    session = setWeightFrom(session, slotId, 0, 30)
+    expect(session.exercises[0].sets.map((set) => set.weight)).toEqual([30, 30, 30])
+
+    session = setWeightFrom(session, slotId, 1, 35)
+    expect(session.exercises[0].sets.map((set) => set.weight)).toEqual([30, 35, 35])
+  })
+
+  it('não altera séries seguintes já marcadas', () => {
+    const { steps, run, lib } = setup()
+    let session = startSession({ run, step: steps[0], exercises: lib.all(), sessions: [], now: T0 })
+    const slotId = session.exercises[0].slotId
+    session = updateLoggedSet(session, slotId, 2, { completed: true })
+    session = setWeightFrom(session, slotId, 0, 40)
+    expect(session.exercises[0].sets.map((set) => set.weight)).toEqual([40, 40, 20])
   })
 })
