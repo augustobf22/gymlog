@@ -4,6 +4,7 @@ export type Route =
   | { name: 'checklist' }
   | { name: 'calendar' }
   | { name: 'exercises' }
+  | { name: 'backup' }
   | { name: 'exercise'; exerciseId: string; from: 'calendar' | 'exercises' }
   | { name: 'session'; sessionId: string }
   | { name: 'start' }

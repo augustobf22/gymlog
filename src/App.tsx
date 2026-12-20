@@ -35,6 +35,7 @@ import { CycleScreen } from './screens/CycleScreen'
 import { MenuContext } from './components/MenuContext'
 import { MenuDrawer } from './components/MenuDrawer'
 import { CalendarScreen } from './screens/CalendarScreen'
+import { BackupScreen } from './screens/BackupScreen'
 import { ExerciseScreen } from './screens/ExerciseScreen'
 import { ExercisesScreen } from './screens/ExercisesScreen'
 import { ChecklistScreen } from './screens/ChecklistScreen'
@@ -188,6 +189,26 @@ export default function App() {
         nowMs={nowMs}
         onOpenExercise={(exerciseId) => go({ name: 'exercise', exerciseId, from: 'calendar' })}
         onBack={() => go({ name: 'home' })}
+      />
+    )
+  }
+
+  if (route.name === 'backup') {
+    return (
+      <BackupScreen
+        data={data}
+        nowMs={nowMs}
+        onBack={() => go({ name: 'home' })}
+        onImport={(imported) => {
+          // Cópia de segurança dos dados atuais antes de substituir.
+          try {
+            window.localStorage.setItem('gymlog:backup:before-import', JSON.stringify(getData()))
+          } catch {
+            // sem espaço: segue sem a cópia extra
+          }
+          commit(() => imported)
+          go({ name: activeRun(imported.runs) ? 'home' : 'start' })
+        }}
       />
     )
   }
@@ -521,6 +542,7 @@ export default function App() {
     { id: 'checklist', label: 'Treinos do ciclo', hint: 'O que já foi feito e o que falta' },
     { id: 'calendar', label: 'Calendário', hint: 'Histórico dos treinos feitos' },
     { id: 'exercises', label: 'Evolução', hint: 'Gráfico de carga por exercício' },
+    { id: 'backup', label: 'Backup', hint: 'Exportar e restaurar seus dados' },
     { id: 'start', label: 'Plano', hint: 'Montar e editar ciclos' },
   ]
 
