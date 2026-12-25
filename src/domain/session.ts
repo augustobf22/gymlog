@@ -1,5 +1,6 @@
 import { positionKey, type PlanStep } from './plan'
 import { newId } from './factories'
+import { prescriptionForSlot, repsRange } from './edit'
 import type {
   Exercise,
   Id,
@@ -72,8 +73,8 @@ export function seedSets(
   const fallback = previous
     ? previous.sets[previous.sets.length - 1].weight
     : (exercise?.initialWeight ?? 0)
-  return prescription.reps.map((reps, index) => ({
-    reps,
+  return prescription.reps.map((_, index) => ({
+    reps: repsRange(prescription, index).min,
     weight: previous?.sets[index]?.weight ?? fallback,
     completed: false,
   }))
@@ -118,7 +119,7 @@ export function startSession(input: {
       loggedFor(
         slot.id,
         exercises.find((exercise) => exercise.id === slot.exerciseId),
-        step.prescription,
+        prescriptionForSlot(step.prescription, slot.sets),
         sessions,
       ),
     ),
@@ -208,6 +209,18 @@ export function addLoggedSet(session: WorkoutSession, slotId: Id): WorkoutSessio
         sets: [...logged.sets, { reps: last?.reps ?? 10, weight: last?.weight ?? 0, completed: false }],
       }
     }),
+  }
+}
+
+/** Remove a última série do exercício (sempre sobra ao menos uma). */
+export function removeLoggedSet(session: WorkoutSession, slotId: Id): WorkoutSession {
+  return {
+    ...session,
+    exercises: session.exercises.map((logged) =>
+      logged.slotId === slotId && logged.sets.length > 1
+        ? { ...logged, sets: logged.sets.slice(0, -1) }
+        : logged,
+    ),
   }
 }
 

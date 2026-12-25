@@ -6,6 +6,8 @@ import pencilIcon from '../assets/figma/pencil.svg'
 import {
   blockWeekCount,
   blockWorkoutTotal,
+  describeReps,
+  MAX_WORKOUTS_PER_WEEK,
   moveItem,
   replaceAt,
   resizeWeeks,
@@ -22,7 +24,6 @@ import { PageHeader } from '../components/PageHeader'
 import { SortableList } from '../components/SortableList'
 
 const MAX_WORK_WEEKS = 12
-const MAX_WORKOUTS = 7
 
 export function BlockScreen({
   cycle,
@@ -112,7 +113,7 @@ export function BlockScreen({
             value={block.workouts.length}
             unit="treinos por semana"
             min={1}
-            max={MAX_WORKOUTS}
+            max={MAX_WORKOUTS_PER_WEEK}
             stepperOnly
             onChange={setFrequency}
           />
@@ -187,7 +188,7 @@ export function BlockScreen({
                   onClick={() => setExpandedWeek(expanded ? null : index)}
                 >
                   <strong>Semana {index + 1}</strong>
-                  <span className="progression-cell">{week.reps.join(' / ')}</span>
+                  <span className="progression-cell">{describeReps(week)}</span>
                   <span className="progression-cell">{week.reserveReps.join(' / ')}</span>
                   <span className="progression-cell">{week.restSeconds} s</span>
                 </button>
@@ -211,6 +212,9 @@ export function BlockScreen({
                               ...block.weeks[index - 1],
                               reps: [...block.weeks[index - 1].reps],
                               reserveReps: [...block.weeks[index - 1].reserveReps],
+                              repsMax: block.weeks[index - 1].repsMax
+                                ? [...block.weeks[index - 1].repsMax!]
+                                : undefined,
                             }),
                           })
                         }

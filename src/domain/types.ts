@@ -20,6 +20,11 @@ export type Prescription = {
   reps: number[]
   /** Reps em reserva (RIR) por série. Sempre do mesmo tamanho de `reps`. */
   reserveReps: number[]
+  /**
+   * Limite superior da faixa de reps por série (ex.: reps 10, repsMax 12 = "10–12").
+   * Ausente ou igual a `reps` = meta fixa.
+   */
+  repsMax?: number[]
   restSeconds: number
 }
 
@@ -46,6 +51,8 @@ export type Slot = {
   muscleGroup: string
   mode: 'free' | 'fixed'
   exerciseId: Id | null
+  /** Número de séries só desta vaga. Ausente/null = segue a prescrição do bloco. */
+  sets?: number | null
 }
 
 /** Treino do template (ex.: "Superiores A"). */
