@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { exerciseHistory, type Exercise, type WorkoutSession } from '../domain'
 import { LineChart } from '../components/LineChart'
 import { BackLink, Screen } from '../components/Screen'
+import { PageHeader } from '../components/PageHeader'
 import { plural } from '../lib/format'
 
 type Metric = 'topWeight' | 'volume'
@@ -33,13 +34,11 @@ export function ExerciseScreen({
   return (
     <Screen contentClassName="home-content">
       <BackLink label={backLabel} onClick={onBack} />
-      <header className="session-title">
-        <h1>{exercise?.name ?? 'Exercício'}</h1>
-        <p>
-          {exercise?.muscleGroup ? `${exercise.muscleGroup} · ` : ''}
-          {plural(entries.length, 'treino', 'treinos')}
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="EVOLUÇÃO DO EXERCÍCIO"
+        title={exercise?.name ?? 'Exercício'}
+        subtitle={`${exercise?.muscleGroup ? `${exercise.muscleGroup} · ` : ''}${plural(entries.length, 'treino', 'treinos')}`}
+      />
 
       {entries.length === 0 ? (
         <p className="home-last">Ainda não há treinos concluídos com este exercício.</p>
@@ -55,12 +54,13 @@ export function ExerciseScreen({
           </div>
 
           <section className="chart-card">
+            <span className="eyebrow">{metric === 'topWeight' ? 'CARGA MÁXIMA' : 'VOLUME'}</span>
             <p className="chart-headline">
               <strong>
-                {Math.round(last[metric] * 10) / 10} {metric === 'volume' ? `${unit} no total` : unit}
+                {Math.round(last[metric]).toLocaleString('pt-BR')} {metric === 'volume' ? `${unit} no total` : unit}
               </strong>
               {entries.length > 1 && metric === 'topWeight' && (
-                <span className={delta >= 0 ? 'up' : 'down'}>
+                <span className={`delta-badge ${delta >= 0 ? 'up' : 'down'}`}>
                   {delta >= 0 ? '+' : '−'}
                   {Math.abs(Math.round(delta * 10) / 10)} {unit} desde {shortDate(first.finishedAt)}
                 </span>
@@ -73,20 +73,28 @@ export function ExerciseScreen({
             />
           </section>
 
-          <section className="calendar-detail">
-            {[...entries].reverse().map((entry) => (
-              <article key={entry.sessionId} className="calendar-session">
-                <h2>{new Date(entry.finishedAt).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}</h2>
-                <p>
-                  {entry.workoutName} · {plural(entry.sets.length, 'série', 'séries')}
-                </p>
-                <ul>
-                  <li>
-                    <small>{entry.sets.map((set) => `${set.weight}×${set.reps}`).join(' · ')}</small>
-                  </li>
-                </ul>
-              </article>
-            ))}
+          <section className="history-section">
+            <h2>Treinos anteriores</h2>
+            <ul className="history-list">
+              {[...entries].reverse().map((entry, index) => (
+                <li key={entry.sessionId}>
+                  <div>
+                    <strong>
+                      {new Date(entry.finishedAt).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}
+                    </strong>
+                    <small>
+                      {entry.workoutName} · {plural(entry.sets.length, 'série', 'séries')}
+                    </small>
+                    <small className="history-sets">
+                      {entry.sets.map((set) => `${set.weight}×${set.reps}`).join(' · ')}
+                    </small>
+                  </div>
+                  <span className={`history-weight${index === 0 ? ' latest' : ''}`}>
+                    {entry.topWeight} {unit.toUpperCase()}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </section>
         </>
       )}

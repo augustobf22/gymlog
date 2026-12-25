@@ -274,6 +274,7 @@ export default function App() {
         onSkip={skipWorkout}
         onFinishRun={finishRun}
         onOpenChecklist={() => go({ name: 'checklist' })}
+        onOpenCalendar={() => go({ name: 'calendar' })}
       />
     )
   }

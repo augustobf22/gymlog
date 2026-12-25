@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { createBackup, parseBackup, type AppData, type BackupSummary } from '../domain'
 import { relativeDay } from '../lib/format'
 import { BackLink, Screen } from '../components/Screen'
+import { PageHeader } from '../components/PageHeader'
 
 const LAST_BACKUP_KEY = 'gymlog:lastBackupAt'
 
@@ -82,10 +83,11 @@ export function BackupScreen({
   return (
     <Screen contentClassName="home-content">
       <BackLink label="Hoje" onClick={onBack} />
-      <header className="session-title">
-        <h1>Backup</h1>
-        <p>Seus dados ficam só neste aparelho. Guarde uma cópia de vez em quando.</p>
-      </header>
+      <PageHeader
+        eyebrow="SEUS DADOS"
+        title="Backup"
+        subtitle="Seus dados ficam só neste aparelho. Guarde uma cópia de vez em quando."
+      />
 
       <section className="backup-card">
         <h2>Exportar</h2>
