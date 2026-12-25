@@ -39,6 +39,12 @@ export function LineChart({
           </text>
         </g>
       ))}
+      {points.length > 1 && (
+        <polygon
+          points={`${x(0)},${y(min)} ${line} ${x(points.length - 1)},${y(min)}`}
+          className="chart-area"
+        />
+      )}
       {points.length > 1 && <polyline points={line} className="chart-line" fill="none" />}
       {points.map((point, index) => (
         <circle key={index} cx={x(index)} cy={y(point.value)} r={3.5} className="chart-dot">

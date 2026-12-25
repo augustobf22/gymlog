@@ -12,6 +12,7 @@ import {
   type WorkoutSession,
 } from '../domain'
 import { BottomNav, type NavTab } from '../components/BottomNav'
+import { PageHeader } from '../components/PageHeader'
 import { ProgressBar } from '../components/ProgressBar'
 import { Screen } from '../components/Screen'
 import { plural, relativeDay } from '../lib/format'
@@ -33,6 +34,7 @@ export function HomeScreen({
   onSkip,
   onFinishRun,
   onOpenChecklist,
+  onOpenCalendar,
 }: {
   /** Ciclo da execução em andamento (ou `null` se não há nenhuma). */
   cycle: TrainingCycle | null
@@ -47,6 +49,7 @@ export function HomeScreen({
   onSkip: (step: PlanStep) => void
   onFinishRun: () => void
   onOpenChecklist: () => void
+  onOpenCalendar: () => void
 }) {
   const footer = <BottomNav active="home" onSelect={onNavigate} />
   const [pickedKey, setPickedKey] = useState<string | null>(null)
@@ -112,9 +115,14 @@ export function HomeScreen({
     id ? exercises.find((exercise) => exercise.id === id)?.name : undefined
 
   const totalSets = shown.prescription.reps.length
+  const today = new Date(nowMs)
+    .toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
+    .replace('-feira', '')
+    .toUpperCase()
 
   return (
     <Screen footer={footer} contentClassName="home-content">
+      <PageHeader eyebrow={today} title="Hoje" />
       <ProgressBar
         cycle={cycle}
         progress={progress.mesocycles}
@@ -135,7 +143,7 @@ export function HomeScreen({
       )}
 
       <section className="next-card" aria-label="Próximo treino">
-        <span className="workout-eyebrow">{shown.key === next.key ? 'PRÓXIMO TREINO' : 'TREINO ESCOLHIDO'}</span>
+        <span className="eyebrow">{shown.key === next.key ? 'PRÓXIMO TREINO' : 'TREINO ESCOLHIDO'}</span>
         <h1>{shown.workout.name}</h1>
         <p className="next-meta">
           {plural(shown.workout.slots.length, 'exercício', 'exercícios')} ·{' '}
@@ -195,7 +203,7 @@ export function HomeScreen({
 
       <section className="week-section">
         <div className="week-title">
-          <h2>{weekLabel(next)}</h2>
+          <h2>{next.isDeload ? 'Deload' : 'Nesta semana'}</h2>
           <button type="button" onClick={onOpenChecklist}>
             Ver todos os treinos
           </button>
@@ -218,9 +226,12 @@ export function HomeScreen({
       </section>
 
       {lastDone && lastDone.finishedAt && (
-        <p className="home-last">
-          Último treino: {lastDone.workoutName} · {relativeDay(lastDone.finishedAt, nowMs)}
-        </p>
+        <button type="button" className="home-last-card" onClick={onOpenCalendar}>
+          <span>
+            Último treino: {lastDone.workoutName} · {relativeDay(lastDone.finishedAt, nowMs)}
+          </span>
+          <span aria-hidden="true">›</span>
+        </button>
       )}
 
       {message && (

@@ -1,10 +1,14 @@
+import calendarIcon from '../assets/icons/calendar.svg'
+import homeIcon from '../assets/icons/home.svg'
+import { Icon } from './Icon'
+
 export type NavTab = 'home' | 'plan'
 
 /** Navegação principal: Hoje (executar) e Plano (montar). */
 export function BottomNav({ active, onSelect }: { active: NavTab; onSelect: (tab: NavTab) => void }) {
-  const tabs: { id: NavTab; label: string }[] = [
-    { id: 'home', label: 'Hoje' },
-    { id: 'plan', label: 'Plano' },
+  const tabs: { id: NavTab; label: string; icon: string }[] = [
+    { id: 'home', label: 'Hoje', icon: homeIcon },
+    { id: 'plan', label: 'Plano', icon: calendarIcon },
   ]
   return (
     <nav className="bottom-nav" aria-label="Navegação principal">
@@ -16,7 +20,8 @@ export function BottomNav({ active, onSelect }: { active: NavTab; onSelect: (tab
           aria-current={tab.id === active ? 'page' : undefined}
           onClick={() => onSelect(tab.id)}
         >
-          {tab.label}
+          <Icon src={tab.icon} tone="text" className="nav-icon" />
+          <span>{tab.label}</span>
         </button>
       ))}
     </nav>

@@ -3,6 +3,7 @@ import type { Exercise, TrainingCycle, WorkoutSession } from '../domain'
 import { dayKey, monthGrid, sessionsByDay, weekStreak } from '../lib/calendar'
 import { plural } from '../lib/format'
 import { BackLink, Screen } from '../components/Screen'
+import { PageHeader } from '../components/PageHeader'
 
 const PALETTE = ['var(--cat-1)', 'var(--cat-2)', 'var(--cat-3)', 'var(--accent)', 'var(--text-2)']
 
@@ -25,7 +26,7 @@ function phaseOf(cycles: TrainingCycle[], session: WorkoutSession): Phase {
   }
 }
 
-const WEEKDAYS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
+const WEEKDAYS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB']
 const MONTHS = [
   'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
   'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',
@@ -86,20 +87,24 @@ export function CalendarScreen({
     <Screen contentClassName="home-content">
       <BackLink label="Hoje" onClick={onBack} />
 
-      <header className="calendar-head">
-        <button type="button" aria-label="Mês anterior" onClick={() => move(-1)}>
-          ‹
-        </button>
+      <PageHeader eyebrow="HISTÓRICO DE TREINOS" title="Calendário" />
+
+      <div className="calendar-head">
         <div>
-          <h1>
-            {MONTHS[view.month]} {view.year}
-          </h1>
+          <h2>
+            {MONTHS[view.month]} de {view.year}
+          </h2>
           <p>{monthTotal === 0 ? 'Nenhum treino' : plural(monthTotal, 'treino', 'treinos')}</p>
         </div>
-        <button type="button" aria-label="Próximo mês" onClick={() => move(1)}>
-          ›
-        </button>
-      </header>
+        <div className="calendar-arrows">
+          <button type="button" aria-label="Mês anterior" onClick={() => move(-1)}>
+            ‹
+          </button>
+          <button type="button" aria-label="Próximo mês" onClick={() => move(1)}>
+            ›
+          </button>
+        </div>
+      </div>
 
       <div className="calendar-stats">
         <div>
@@ -112,6 +117,7 @@ export function CalendarScreen({
         </div>
       </div>
 
+      <div className="calendar-card">
       <div className="calendar-grid" role="grid" aria-label="Calendário de treinos">
         {WEEKDAYS.map((label, index) => (
           <span key={index} className="calendar-weekday" aria-hidden="true">
@@ -154,6 +160,7 @@ export function CalendarScreen({
           ))}
         </ul>
       )}
+      </div>
 
       {selected && (
         <section className="calendar-detail" aria-live="polite">
@@ -172,6 +179,12 @@ export function CalendarScreen({
                   : null
               return (
                 <article key={session.id} className="calendar-session">
+                  <span className="eyebrow">
+                    {new Date(session.finishedAt ?? nowMs)
+                      .toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
+                      .replace('-feira', '')
+                      .toUpperCase()}
+                  </span>
                   <h2>{session.workoutName}</h2>
                   <p>
                     {phaseOf(cycles, session).name} · {plural(sets, 'série', 'séries')}

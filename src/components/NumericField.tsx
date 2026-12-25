@@ -71,6 +71,34 @@ export function NumericField({
   /** Para valores que redimensionam listas: evita estados intermediários ao digitar. */
   stepperOnly?: boolean
 }) {
+  if (stepperOnly) {
+    return (
+      <div className="stepper-field">
+        <span className="stepper-field-label">{label}</span>
+        <div className="stepper-card" role="group" aria-label={`${label} ajustável`}>
+          <button
+            type="button"
+            aria-label={`Diminuir ${label}`}
+            disabled={disabled || value <= min}
+            onClick={() => onChange(clamp(value - step, min, max))}
+          >
+            −
+          </button>
+          <output aria-label={label}>{value}</output>
+          <button
+            type="button"
+            aria-label={`Aumentar ${label}`}
+            disabled={disabled || value >= max}
+            onClick={() => onChange(clamp(value + step, min, max))}
+          >
+            +
+          </button>
+        </div>
+        <small>{unit}</small>
+      </div>
+    )
+  }
+
   return (
     <div className="numeric-field">
       <div className="numeric-field-header">

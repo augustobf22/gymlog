@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { getPlanProgress, resolvedKeys, type TrainingCycle, type WorkoutSession } from '../domain'
 import { plural } from '../lib/format'
 import { BackLink, Screen } from '../components/Screen'
+import { PageHeader } from '../components/PageHeader'
 
 /** Todos os treinos do ciclo em ordem: bolinha vazia = pendente, com check = feito. */
 export function ChecklistScreen({
@@ -50,12 +51,11 @@ export function ChecklistScreen({
   return (
     <Screen contentClassName="home-content">
       <BackLink label="Hoje" onClick={onBack} />
-      <header className="session-title">
-        <h1>Treinos do ciclo</h1>
-        <p>
-          {cycle.name} · {progress.completedSteps}/{plural(progress.totalSteps, 'treino', 'treinos')}
-        </p>
-      </header>
+      <PageHeader
+        eyebrow={`CICLO ${cycle.name.toUpperCase()}`}
+        title="Treinos do ciclo"
+        subtitle={`${plural(cycle.mesocycles.length, 'mesociclo', 'mesociclos')} · ${progress.completedSteps}/${plural(progress.totalSteps, 'treino', 'treinos')}`}
+      />
 
       {cycle.mesocycles.map((mesocycle) => {
         const steps = progress.steps.filter((step) => step.mesocycle.id === mesocycle.id)
@@ -86,9 +86,6 @@ export function ChecklistScreen({
                   {done}/{plural(steps.length, 'treino', 'treinos')}
                 </small>
               </span>
-              <span className="accordion-meter" aria-hidden="true">
-                <span style={{ width: `${steps.length === 0 ? 0 : (done / steps.length) * 100}%` }} />
-              </span>
               <span className="accordion-chevron" aria-hidden="true">
                 {expanded ? '⌃' : '⌄'}
               </span>
@@ -100,7 +97,7 @@ export function ChecklistScreen({
                 {groups.map((group, index) => (
                   <div key={index} className="checklist-group">
                     <h2>
-                      {group.title} <small>{group.subtitle}</small>
+                      {group.title} · {group.subtitle}
                     </h2>
                     <ul>
                       {group.steps.map((step) => {
@@ -117,11 +114,12 @@ export function ChecklistScreen({
                               role="img"
                               aria-label={isDone ? (wasSkipped ? 'Pulado' : 'Feito') : 'Pendente'}
                             >
-                              {isDone ? (wasSkipped ? '–' : '✓') : ''}
+                              {isDone ? (wasSkipped ? '−' : '✓') : ''}
                             </span>
-                            <span>{step.workout.name}</span>
-                            {wasSkipped && <small>pulado</small>}
-                            {isNext && <small>próximo</small>}
+                            <span className="checklist-name">{step.workout.name}</span>
+                            {isDone && !wasSkipped && <small className="status-done">Concluído</small>}
+                            {wasSkipped && <small className="status-skipped">Pulado</small>}
+                            {isNext && <small className="next-pill">PRÓXIMO</small>}
                           </li>
                         )
                       })}

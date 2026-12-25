@@ -1,6 +1,7 @@
 import { exerciseSummaries, type Exercise, type WorkoutSession } from '../domain'
 import { plural, relativeDay } from '../lib/format'
 import { BackLink, Screen } from '../components/Screen'
+import { PageHeader } from '../components/PageHeader'
 
 /** Exercícios já feitos; tocar abre o gráfico de evolução. */
 export function ExercisesScreen({
@@ -20,10 +21,11 @@ export function ExercisesScreen({
   return (
     <Screen contentClassName="home-content">
       <BackLink label="Hoje" onClick={onBack} />
-      <header className="session-title">
-        <h1>Evolução</h1>
-        <p>Escolha um exercício para ver a carga ao longo do tempo.</p>
-      </header>
+      <PageHeader
+        eyebrow="HISTÓRICO DE CARGAS"
+        title="Evolução"
+        subtitle="Escolha um exercício para ver a carga ao longo do tempo."
+      />
 
       {summaries.length === 0 ? (
         <p className="home-last">Termine um treino para ver a evolução dos exercícios aqui.</p>

@@ -220,3 +220,505 @@ body {
 .timer-toggle-button .icon {
   color: var(--on-accent);
 }
+
+/* ---------- Layouts do arquivo de design ---------- */
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.page-header h1 {
+  margin: 2px 0 0;
+  font-size: 40px;
+  font-weight: 300;
+  line-height: 48px;
+  letter-spacing: -2px;
+  text-align: left;
+}
+
+.page-header p {
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+/* nav inferior com ícone */
+.bottom-nav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 11px;
+}
+
+.bottom-nav .nav-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.bottom-nav button.active .nav-icon {
+  color: var(--accent);
+}
+
+/* Hoje */
+.progress-bar {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.home-position {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.next-slots li {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.next-slots li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.next-slots small {
+  color: var(--accent);
+}
+
+.home-last-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+}
+
+/* Calendário */
+.calendar-head {
+  text-align: left;
+}
+
+.calendar-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.calendar-head p {
+  text-align: left;
+}
+
+.calendar-arrows {
+  display: flex;
+  gap: 8px;
+}
+
+.calendar-arrows button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 20px;
+}
+
+.calendar-stats strong {
+  color: var(--accent);
+  font-size: 34px;
+  font-weight: 300;
+  letter-spacing: -1px;
+  text-align: left;
+}
+
+.calendar-stats > div {
+  border-radius: 20px;
+  background: var(--surface);
+  text-align: left;
+}
+
+.calendar-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.calendar-weekday {
+  color: var(--text-2);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+
+.calendar-day {
+  color: var(--text);
+}
+
+.calendar-day.selected {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.calendar-legend {
+  justify-content: space-between;
+}
+
+.calendar-session .eyebrow {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.calendar-session h2 {
+  font-size: 22px;
+}
+
+.calendar-session li {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.exercise-link span {
+  color: var(--text);
+}
+
+/* Evolução */
+.metric-toggle {
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.metric-toggle button {
+  border-radius: 999px;
+  color: var(--text);
+}
+
+.metric-toggle button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.chart-card {
+  border-radius: 20px;
+  background: var(--surface);
+  text-align: left;
+}
+
+.chart-headline {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.chart-headline strong {
+  font-size: 40px;
+  font-weight: 300;
+  letter-spacing: -2px;
+}
+
+.delta-badge {
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent) !important;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.delta-badge.down {
+  color: var(--danger) !important;
+}
+
+.chart-area {
+  fill: var(--accent-soft);
+  opacity: 0.85;
+}
+
+.history-section h2 {
+  margin: 4px 0 10px;
+  font-size: 20px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.history-list {
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  list-style: none;
+}
+
+.history-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.history-list li:last-child {
+  border-bottom: 0;
+}
+
+.history-list li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.history-list strong {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.history-list small {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.history-weight {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+.history-weight.latest {
+  color: var(--accent);
+}
+
+/* Treinos do ciclo */
+.accordion {
+  border-radius: 16px;
+}
+
+.accordion-body {
+  padding-top: 4px;
+}
+
+.checklist-group h2 {
+  font-size: 18px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.checklist-item {
+  min-height: 60px;
+  border-radius: 14px;
+  background: var(--surface-elevated);
+}
+
+.checklist-item .checklist-name {
+  flex: 1;
+  font-size: 15px;
+}
+
+.checklist-item small {
+  margin-left: 0;
+}
+
+.status-done {
+  color: var(--text-2);
+}
+
+.status-skipped {
+  color: var(--danger) !important;
+}
+
+.checklist-item.skipped .checklist-dot,
+.checklist-dot[aria-label='Pulado'] {
+  border-color: var(--danger);
+  background: transparent;
+  color: var(--danger);
+}
+
+.checklist-item.done .checklist-dot[aria-label='Pulado'] {
+  border-color: var(--danger);
+  background: transparent;
+  color: var(--danger);
+}
+
+.next-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent) !important;
+  font-size: 11px !important;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+
+.checklist-item.next {
+  border-color: var(--accent);
+}
+
+/* Campos do bloco */
+.stepper-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  text-align: left;
+}
+
+.stepper-field-label {
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.stepper-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.stepper-card button {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--surface-elevated);
+  color: var(--accent);
+  font-size: 20px;
+}
+
+.stepper-card button:disabled {
+  opacity: 0.4;
+}
+
+.stepper-card output {
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.stepper-field small {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.text-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+
+.text-field-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.text-field-box input {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  font-size: 16px;
+}
+
+.text-field-box:focus-within {
+  border-color: var(--accent);
+}
+
+.text-field-box .name-pencil {
+  margin: 0;
+}
+
+/* interruptor */
+.same-weeks-toggle {
+  justify-content: space-between;
+  flex-direction: row-reverse;
+  min-height: 56px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  font-size: 15px;
+}
+
+.same-weeks-toggle input {
+  position: relative;
+  width: 52px;
+  height: 30px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--border-strong);
+  transition: background 0.15s;
+}
+
+.same-weeks-toggle input::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface-elevated);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s;
+}
+
+.same-weeks-toggle input:checked {
+  background-color: var(--accent);
+  background-image: none;
+}
+
+.same-weeks-toggle input:checked::after {
+  transform: translateX(22px);
+  background: var(--on-accent);
+}
+
+.calendar-head h2::first-letter {
+  text-transform: uppercase;
+}

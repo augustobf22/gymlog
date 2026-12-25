@@ -18,6 +18,7 @@ import { plural } from '../lib/format'
 import { NumericField } from '../components/NumericField'
 import { PrescriptionFields } from '../components/PrescriptionFields'
 import { BackLink, Screen } from '../components/Screen'
+import { PageHeader } from '../components/PageHeader'
 import { SortableList } from '../components/SortableList'
 
 const MAX_WORK_WEEKS = 12
@@ -73,19 +74,20 @@ export function BlockScreen({
     <Screen>
       <BackLink label={mesocycle.name || 'Mesociclo'} onClick={onBack} />
 
-      <section className="cycle-header-block">
-        <div className="cycle-label">BLOCO · EDIÇÃO</div>
-        <div className="cycle-name-row">
+      <PageHeader eyebrow={(mesocycle.name || 'Mesociclo').toUpperCase()} title="Editar bloco" />
+
+      <label className="text-field">
+        <span className="stepper-field-label">Nome do bloco</span>
+        <span className="text-field-box">
           <input
             aria-label="Nome do bloco"
-            className="cycle-name-input bigger"
             value={block.name}
             placeholder="Nome do bloco"
             onChange={(event) => onChange({ ...block, name: event.target.value })}
           />
           <Icon src={pencilIcon} tone="accent" className="name-pencil" />
-        </div>
-      </section>
+        </span>
+      </label>
 
       <div className="info-block">
         <h3>Informações</h3>
@@ -97,7 +99,7 @@ export function BlockScreen({
 
         <div className="field-grid">
           <NumericField
-            label="Duração do bloco"
+            label="Duração"
             value={duration}
             unit="semanas"
             min={block.deload ? 2 : 1}
@@ -106,9 +108,9 @@ export function BlockScreen({
             onChange={setDuration}
           />
           <NumericField
-            label="Treinos/sem. de trabalho"
+            label="Frequência"
             value={block.workouts.length}
-            unit="x/semana"
+            unit="treinos por semana"
             min={1}
             max={MAX_WORKOUTS}
             stepperOnly
@@ -122,7 +124,7 @@ export function BlockScreen({
             checked={block.deload}
             onChange={(event) => onChange({ ...block, deload: event.target.checked })}
           />
-          <span>Terminar o bloco com uma semana de deload</span>
+          <span>Terminar o bloco com deload</span>
         </label>
       </div>
 
