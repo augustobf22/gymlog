@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon'
 import { useState } from 'react'
 import checkIcon from '../assets/figma/check.svg'
 import layersIcon from '../assets/figma/layers.svg'
@@ -82,7 +83,7 @@ export function BlockScreen({
             placeholder="Nome do bloco"
             onChange={(event) => onChange({ ...block, name: event.target.value })}
           />
-          <img className="name-pencil" src={pencilIcon} alt="" aria-hidden="true" />
+          <Icon src={pencilIcon} tone="accent" className="name-pencil" />
         </div>
       </section>
 
@@ -225,7 +226,7 @@ export function BlockScreen({
         {block.deload && (
           <button type="button" className="deload-card" onClick={onOpenDeload}>
             <span className="deload-card-icon">
-              <img src={layersIcon} alt="" aria-hidden="true" />
+              <Icon src={layersIcon} tone="accent" />
             </span>
             <span className="deload-card-copy">
               <small>SEMANA {duration}</small>
@@ -244,7 +245,7 @@ export function BlockScreen({
       </section>
 
       <button type="button" className="primary-action" onClick={onBack}>
-        <img src={checkIcon} alt="" aria-hidden="true" />
+        <Icon src={checkIcon} tone="on-accent" />
         <span>Salvar bloco</span>
       </button>
       <p className="save-helper">

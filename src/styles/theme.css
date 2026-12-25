@@ -1,0 +1,222 @@
+/* Tema do GymLog. As cores vêm do arquivo de design (coleção "Tema", modos Claro e Escuro).
+   O escuro é o padrão; o claro entra com data-theme="light" (definido em src/state/theme.ts). */
+
+:root {
+  --font-body: 'Inter Variable', 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Manrope Variable', 'Manrope', 'Inter Variable', system-ui, sans-serif;
+
+  --bg: #101210;
+  --blob-ice: rgba(56, 82, 71, 0.16);
+  --blob-lavender: rgba(76, 64, 5, 0.13);
+  --blob-mint: rgba(65, 88, 40, 0.14);
+  --surface: rgba(26, 29, 25, 0.9);
+  --surface-elevated: #242922;
+  --border: #30352d;
+  --border-strong: #46513b;
+  --text: #f4f6ef;
+  --text-2: #a4ac9e;
+  --text-disabled: #9da69a;
+  --accent: #c4f36b;
+  --on-accent: #19220e;
+  --accent-soft: #303c25;
+  --accent-line: #536a35;
+  --success: #9ed7aa;
+  --danger: #e98b82;
+  --cat-1: #90bdf8;
+  --cat-2: #c6a5f6;
+  --cat-3: #edc075;
+  --overlay: rgba(0, 0, 0, 0.6);
+
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #edf3ff;
+  --blob-ice: rgba(191, 225, 253, 0.56);
+  --blob-lavender: rgba(200, 189, 246, 0.52);
+  --blob-mint: rgba(185, 234, 226, 0.48);
+  --surface: rgba(255, 255, 255, 0.74);
+  --surface-elevated: #ffffff;
+  --border: #ccd4e6;
+  --border-strong: #aab4cf;
+  --text: #222843;
+  --text-2: #4a526d;
+  --text-disabled: #50576e;
+  --accent: #4b4299;
+  --on-accent: #ffffff;
+  --accent-soft: #e3dffb;
+  --accent-line: #8a82d0;
+  --success: #246142;
+  --danger: #972f43;
+  --cat-1: #245a9a;
+  --cat-2: #75418f;
+  --cat-3: #754a10;
+  --overlay: rgba(34, 40, 67, 0.45);
+
+  color-scheme: light;
+}
+
+html {
+  background-color: var(--bg);
+}
+
+body,
+#root {
+  background-color: transparent;
+  color: var(--text);
+}
+
+/* Manchas de fundo suaves (decorativas). Ficam fixas atrás do conteúdo. */
+body {
+  background-image:
+    radial-gradient(ellipse 60% 28% at 70% 6%, var(--blob-mint), transparent 70%),
+    radial-gradient(ellipse 70% 34% at 20% 28%, var(--blob-lavender), transparent 70%),
+    radial-gradient(ellipse 60% 30% at 50% 70%, var(--blob-ice), transparent 70%);
+  background-attachment: fixed;
+}
+
+.icon {
+  display: block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.icon-accent {
+  color: var(--accent);
+}
+
+.icon-muted {
+  color: var(--text-2);
+}
+
+.icon-text {
+  color: var(--text);
+}
+
+.icon-on-accent {
+  color: var(--on-accent);
+}
+
+.drawer {
+  background: var(--bg);
+}
+
+.drawer-theme {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.metric-toggle.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* ---------- Acabamento do estilo "Air" ---------- */
+
+.bottom-nav {
+  position: sticky;
+  bottom: 12px;
+  margin: 12px 24px;
+  padding: 6px;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface-elevated);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.bottom-nav button {
+  min-height: 48px;
+  border-radius: 14px;
+  color: var(--text-2);
+  box-shadow: none;
+}
+
+.bottom-nav button.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: none;
+}
+
+.primary-action,
+.secondary-action {
+  border-radius: 999px;
+}
+
+.next-card,
+.calendar-session,
+.chart-card,
+.backup-card,
+.accordion,
+.workout-exercise-card {
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.session-title h1,
+.next-card h1,
+.home-empty h1,
+.calendar-head h1 {
+  font-weight: 300;
+  letter-spacing: -1.2px;
+}
+
+.session-title h1 {
+  font-size: 34px;
+}
+
+.workout-eyebrow {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+}
+
+.week-chip.current,
+.choose-list button.selected {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.week-chip.done {
+  color: var(--success);
+  border-color: var(--success);
+}
+
+.checklist-item.done .checklist-dot {
+  border-color: var(--success);
+  background: var(--success);
+  color: var(--bg);
+}
+
+.checklist-item.next {
+  background: var(--accent-soft);
+}
+
+.calendar-day.trained {
+  background: var(--accent-soft);
+}
+
+.progress-segment.current small {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.progress-segment small {
+  color: var(--text-2);
+}
+
+.timer-toggle-button .icon {
+  color: var(--on-accent);
+}

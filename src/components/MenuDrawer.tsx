@@ -1,14 +1,19 @@
 import { useEffect } from 'react'
+import type { ThemePreference } from '../state/theme'
 
 export type MenuItem = { id: string; label: string; hint: string }
 
 /** Menu lateral aberto pelo botão hambúrguer. */
 export function MenuDrawer({
   items,
+  themePreference,
+  onThemeChange,
   onSelect,
   onClose,
 }: {
   items: MenuItem[]
+  themePreference: ThemePreference
+  onThemeChange: (preference: ThemePreference) => void
   onSelect: (id: string) => void
   onClose: () => void
 }) {
@@ -39,6 +44,27 @@ export function MenuDrawer({
             </li>
           ))}
         </ul>
+        <div className="drawer-theme" role="group" aria-label="Tema">
+          <span>Tema</span>
+          <div className="metric-toggle three">
+            {(
+              [
+                ['system', 'Automático'],
+                ['light', 'Claro'],
+                ['dark', 'Escuro'],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={themePreference === value}
+                onClick={() => onThemeChange(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
       </nav>
     </div>
   )

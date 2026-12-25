@@ -1,6 +1,7 @@
-import { useCallback, useState, type ReactElement } from 'react'
+import { useCallback, useEffect, useState, type ReactElement } from 'react'
 import './App.css'
 import './styles/plan.css'
+import './styles/theme.css'
 
 import {
   createBlock,
@@ -32,6 +33,13 @@ import {
 import { BlockScreen } from './screens/BlockScreen'
 import { CycleFormScreen } from './screens/CycleFormScreen'
 import { CycleScreen } from './screens/CycleScreen'
+import {
+  applyTheme,
+  loadThemePreference,
+  resolveTheme,
+  saveThemePreference,
+  type ThemePreference,
+} from './state/theme'
 import { MenuContext } from './components/MenuContext'
 import { MenuDrawer } from './components/MenuDrawer'
 import { CalendarScreen } from './screens/CalendarScreen'
@@ -57,6 +65,18 @@ export default function App() {
   // Referência de "agora" para textos como "ontem"; atualizada a cada troca de tela.
   const [nowMs, setNowMs] = useState(() => Date.now())
   const [menuOpen, setMenuOpen] = useState(false)
+  const [themePref, setThemePref] = useState<ThemePreference>(loadThemePreference)
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-color-scheme: dark)')
+    const update = () => applyTheme(resolveTheme(themePref, query.matches))
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [themePref])
+  const changeTheme = (next: ThemePreference) => {
+    saveThemePreference(next)
+    setThemePref(next)
+  }
   const go = useCallback((next: Route) => {
     setNowMs(Date.now())
     setRoute(next)
@@ -552,6 +572,8 @@ export default function App() {
       {menuOpen && (
         <MenuDrawer
           items={menuItems}
+          themePreference={themePref}
+          onThemeChange={changeTheme}
           onClose={() => setMenuOpen(false)}
           onSelect={(id) => {
             setMenuOpen(false)

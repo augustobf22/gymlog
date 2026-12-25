@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon'
 import { useState } from 'react'
 import checkIcon from '../assets/figma/check.svg'
 import pencilIcon from '../assets/figma/pencil.svg'
@@ -85,7 +86,7 @@ export function WorkoutEditorScreen({
             placeholder="Nome do treino"
             onChange={(event) => onChange({ ...workout, name: event.target.value })}
           />
-          <img className="name-pencil" src={pencilIcon} alt="" aria-hidden="true" />
+          <Icon src={pencilIcon} tone="accent" className="name-pencil" />
         </div>
       </section>
 
@@ -129,7 +130,7 @@ export function WorkoutEditorScreen({
                     <span className={`slot-badge ${slot.mode}`}>
                       {slot.mode === 'fixed' ? 'Fixo' : 'Livre'}
                     </span>
-                    <img src={pencilIcon} alt="" aria-hidden="true" className="slot-pencil" />
+                    <Icon src={pencilIcon} tone="accent" className="slot-pencil" />
                   </button>
                 </div>
 
@@ -225,13 +226,13 @@ export function WorkoutEditorScreen({
         </datalist>
 
         <button type="button" className="secondary-action" onClick={addSlot}>
-          <img src={plusIcon} alt="" aria-hidden="true" />
+          <Icon src={plusIcon} tone="accent" />
           <span>Adicionar vaga</span>
         </button>
       </section>
 
       <button type="button" className="primary-action" onClick={onBack}>
-        <img src={checkIcon} alt="" aria-hidden="true" />
+        <Icon src={checkIcon} tone="on-accent" />
         <span>Salvar treino</span>
       </button>
 

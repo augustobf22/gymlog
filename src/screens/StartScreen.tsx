@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon'
 import plusIcon from '../assets/figma/plus.svg'
 import { cycleWeekCount, type TrainingCycle } from '../domain'
 import { plural } from '../lib/format'
@@ -55,7 +56,7 @@ export function StartScreen({
       <div className="start-screen">
         <button type="button" className="create-cycle-button" onClick={onCreate} aria-label="Criar ciclo">
           <span className="create-cycle-icon">
-            <img src={plusIcon} alt="" aria-hidden="true" />
+            <Icon src={plusIcon} tone="accent" />
           </span>
           <span>Criar ciclo</span>
         </button>

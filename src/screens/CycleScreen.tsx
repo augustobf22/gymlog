@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon'
 import checkIcon from '../assets/figma/check.svg'
 import infoIcon from '../assets/figma/info.svg'
 import layersIcon from '../assets/figma/layers.svg'
@@ -56,7 +57,7 @@ export function CycleScreen({
             value={cycle.name}
             onChange={(event) => onRename(event.target.value)}
           />
-          <img className="name-pencil" src={pencilIcon} alt="" aria-hidden="true" />
+          <Icon src={pencilIcon} tone="accent" className="name-pencil" />
         </div>
       </section>
 
@@ -67,7 +68,7 @@ export function CycleScreen({
 
       <div className="cycle-summary">
         <div className="summary-item">
-          <img src={layersIcon} alt="" aria-hidden="true" />
+          <Icon src={layersIcon} tone="accent" />
           <span>{plural(cycle.mesocycles.length, 'mesociclo', 'mesociclos')}</span>
         </div>
         <div className="summary-divider" aria-hidden="true" />
@@ -80,7 +81,7 @@ export function CycleScreen({
         {cycle.mesocycles.length === 0 ? (
           <div className="empty-card">
             <div className="empty-card-header">
-              <img src={infoIcon} alt="" aria-hidden="true" />
+              <Icon src={infoIcon} tone="muted" />
               <span>NENHUM MESOCICLO ENCONTRADO</span>
             </div>
             <p>Adicione um mesociclo ao seu ciclo de treinos.</p>
@@ -130,14 +131,14 @@ export function CycleScreen({
         )}
 
         <button type="button" className="secondary-action" onClick={onAddMesocycle}>
-          <img src={plusIcon} alt="" aria-hidden="true" />
+          <Icon src={plusIcon} tone="accent" />
           <span>Adicionar mesociclo</span>
         </button>
       </section>
 
       <button type="button" className="deload-card" onClick={onOpenDeload}>
         <span className="deload-card-icon">
-          <img src={layersIcon} alt="" aria-hidden="true" />
+          <Icon src={layersIcon} tone="accent" />
         </span>
         <span className="deload-card-copy">
           <strong>Template de deload</strong>
@@ -173,7 +174,7 @@ export function CycleScreen({
       )}
 
       <button type="button" className="secondary-action" onClick={onDone}>
-        <img src={checkIcon} alt="" aria-hidden="true" />
+        <Icon src={checkIcon} tone="on-accent" />
         <span>Salvar ciclo</span>
       </button>
       {message && (
