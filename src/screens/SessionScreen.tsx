@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon'
 import { useEffect, useRef, useState } from 'react'
 import checkIcon from '../assets/figma/workout-check.svg'
 import chevronDown from '../assets/figma/workout-chevron-down.svg'
@@ -240,7 +241,7 @@ export function SessionScreen({
             </button>
           ) : (
             <button type="button" className="timer-toggle-button" onClick={startTimer}>
-              <img src={restIcon} alt="" aria-hidden="true" width="14" height="14" />
+              <Icon src={restIcon} tone="muted" />
               {timer ? 'Reiniciar' : 'Iniciar'}
             </button>
           )}
@@ -278,12 +279,7 @@ export function SessionScreen({
                         {done === logged.sets.length && logged.sets.length > 0 ? ' ✓' : ''}
                       </small>
                     </span>
-                    <img
-                      className="exercise-chevron"
-                      src={expanded ? chevronUp : chevronDown}
-                      alt=""
-                      aria-hidden="true"
-                    />
+                    <Icon src={expanded ? chevronUp : chevronDown} tone="accent" className="exercise-chevron" />
                   </button>
                   <button
                     type="button"
@@ -340,7 +336,7 @@ export function SessionScreen({
                             aria-label={`${set.completed ? 'Desmarcar' : 'Concluir'} série ${index + 1}`}
                             onClick={() => toggleSet(logged, index)}
                           >
-                            <img src={checkIcon} alt="" aria-hidden="true" />
+                            <Icon src={checkIcon} tone="accent" />
                           </button>
                         </div>
                         {prescription.reps[index] !== undefined && (

@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon'
 import { useState } from 'react'
 import checkIcon from '../assets/figma/check.svg'
 import { BackLink, Screen } from '../components/Screen'
@@ -42,7 +43,7 @@ export function CycleFormScreen({
               onClick={() => onConfirm(name.trim())}
               disabled={!canConfirm}
             >
-              <img src={checkIcon} alt="" aria-hidden="true" />
+              <Icon src={checkIcon} tone="on-accent" />
             </button>
           </div>
         </div>

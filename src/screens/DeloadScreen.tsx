@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon'
 import checkIcon from '../assets/figma/check.svg'
 import layersIcon from '../assets/figma/layers.svg'
 import { plural } from '../lib/format'
@@ -35,7 +36,7 @@ export function DeloadScreen({
       </section>
 
       <div className="notice">
-        <img src={layersIcon} alt="" aria-hidden="true" />
+        <Icon src={layersIcon} tone="accent" />
         <span>Alterações aqui valem para todos os blocos.</span>
       </div>
 
@@ -96,7 +97,7 @@ export function DeloadScreen({
           </section>
 
           <button type="button" className="primary-action" onClick={onBack}>
-            <img src={checkIcon} alt="" aria-hidden="true" />
+            <Icon src={checkIcon} tone="on-accent" />
             <span>Salvar template</span>
           </button>
         </>

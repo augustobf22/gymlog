@@ -4,7 +4,7 @@ import { dayKey, monthGrid, sessionsByDay, weekStreak } from '../lib/calendar'
 import { plural } from '../lib/format'
 import { BackLink, Screen } from '../components/Screen'
 
-const PALETTE = ['#c4f36b', '#7cc4ff', '#ffb86b', '#f08fc0', '#b9a0ff']
+const PALETTE = ['var(--cat-1)', 'var(--cat-2)', 'var(--cat-3)', 'var(--accent)', 'var(--text-2)']
 
 type Phase = { name: string; color: string; goal: number }
 

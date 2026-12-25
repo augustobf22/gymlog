@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon'
 import checkIcon from '../assets/figma/check.svg'
 import infoIcon from '../assets/figma/info.svg'
 import pencilIcon from '../assets/figma/pencil.svg'
@@ -40,7 +41,7 @@ export function MesocycleScreen({
             placeholder="Nome do mesociclo"
             onChange={(event) => onRename(event.target.value)}
           />
-          <img className="name-pencil" src={pencilIcon} alt="" aria-hidden="true" />
+          <Icon src={pencilIcon} tone="accent" className="name-pencil" />
         </div>
       </section>
 
@@ -55,7 +56,7 @@ export function MesocycleScreen({
         {mesocycle.blocks.length === 0 ? (
           <div className="empty-card">
             <div className="empty-card-header">
-              <img src={infoIcon} alt="" aria-hidden="true" />
+              <Icon src={infoIcon} tone="muted" />
               <span>NENHUM BLOCO ENCONTRADO</span>
             </div>
             <p>Adicione um bloco a este mesociclo.</p>
@@ -105,13 +106,13 @@ export function MesocycleScreen({
         )}
 
         <button type="button" className="secondary-action" onClick={onAddBlock}>
-          <img src={plusIcon} alt="" aria-hidden="true" />
+          <Icon src={plusIcon} tone="accent" />
           <span>Adicionar bloco</span>
         </button>
       </section>
 
       <button type="button" className="primary-action" onClick={onBack}>
-        <img src={checkIcon} alt="" aria-hidden="true" />
+        <Icon src={checkIcon} tone="on-accent" />
         <span>Salvar mesociclo</span>
       </button>
       <p className="save-helper">As alterações são salvas neste dispositivo assim que você faz.</p>

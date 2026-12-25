@@ -1,3 +1,4 @@
+import { Icon } from './Icon'
 import type { ReactNode } from 'react'
 import arrowLeftIcon from '../assets/figma/arrow-left.svg'
 import { TopNav } from './TopNav'
@@ -21,9 +22,6 @@ export function Screen({
         <header className="header-block">
           <TopNav />
         </header>
-        <div className="screen-indicator" aria-hidden="true">
-          <span />
-        </div>
         <main className={`content-block ${contentClassName}`}>{children}</main>
         {footer}
       </div>
@@ -34,7 +32,7 @@ export function Screen({
 export function BackLink({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button type="button" className="back-link" onClick={onClick} aria-label={`Voltar para ${label}`}>
-      <img src={arrowLeftIcon} alt="" aria-hidden="true" />
+      <Icon src={arrowLeftIcon} tone="muted" />
       <span>{label}</span>
     </button>
   )
