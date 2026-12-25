@@ -2,12 +2,16 @@ import { createPrescription, createWorkout, newId, normalizeLength } from './fac
 import { slug } from './text'
 import type { Exercise, Prescription, Workout } from './types'
 
+/** Máximo de treinos distintos por semana de um bloco. */
+export const MAX_WORKOUTS_PER_WEEK = 7
+
 /* Funções puras para editar o plano. Nunca modificam o argumento: devolvem cópias. */
 
 function clonePrescription(prescription: Prescription): Prescription {
   return {
     reps: [...prescription.reps],
     reserveReps: [...prescription.reserveReps],
+    ...(prescription.repsMax ? { repsMax: [...prescription.repsMax] } : {}),
     restSeconds: prescription.restSeconds,
   }
 }
@@ -36,6 +40,47 @@ export function resizeSeries(prescription: Prescription, count: number): Prescri
     ...prescription,
     reps: normalizeLength(prescription.reps, target),
     reserveReps: normalizeLength(prescription.reserveReps, target),
+    ...(prescription.repsMax ? { repsMax: normalizeLength(prescription.repsMax, target) } : {}),
+  }
+}
+
+/** Faixa de reps de uma série: `max` é igual a `min` quando a meta é fixa. */
+export function repsRange(prescription: Prescription, index: number): { min: number; max: number } {
+  const last = prescription.reps.length - 1
+  const at = Math.min(Math.max(index, 0), last)
+  const min = prescription.reps[at]
+  const max = Math.max(prescription.repsMax?.[at] ?? min, min)
+  return { min, max }
+}
+
+/** "10–12" para faixas, "10" para meta fixa. */
+export function formatRepsRange(range: { min: number; max: number }): string {
+  return range.max > range.min ? `${range.min}–${range.max}` : String(range.min)
+}
+
+/** Resumo das metas de reps de todas as séries (ex.: "10–12 / 8–10"). */
+export function describeReps(prescription: Prescription, separator = ' / '): string {
+  return prescription.reps
+    .map((_, index) => formatRepsRange(repsRange(prescription, index)))
+    .join(separator)
+}
+
+/** Prescrição de uma vaga: com `sets` definido, ajusta o número de séries (repete a última). */
+export function prescriptionForSlot(
+  prescription: Prescription,
+  sets: number | null | undefined,
+): Prescription {
+  if (!sets || sets < 1 || sets === prescription.reps.length) return prescription
+  return resizeSeries(prescription, sets)
+}
+
+/** Cópia de um treino com ids novos (treino e vagas) e nome "… (cópia)". */
+export function duplicateWorkout(workout: Workout): Workout {
+  return {
+    ...workout,
+    id: newId('workout'),
+    name: `${workout.name} (cópia)`,
+    slots: workout.slots.map((slot) => ({ ...slot, id: newId('slot') })),
   }
 }
 

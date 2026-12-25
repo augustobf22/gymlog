@@ -21,6 +21,7 @@ import {
   previousPerformance,
   rememberSlotChoices,
   removeLoggedExercise,
+  removeLoggedSet,
   seedSets,
   sessionProgress,
   setWeightFrom,
@@ -350,5 +351,39 @@ describe('setWeightFrom', () => {
     session = updateLoggedSet(session, slotId, 2, { completed: true })
     session = setWeightFrom(session, slotId, 0, 40)
     expect(session.exercises[0].sets.map((set) => set.weight)).toEqual([40, 40, 20])
+  })
+})
+
+describe('séries por vaga, faixas de reps e remover série', () => {
+  it('a vaga pode ter mais ou menos séries que o bloco', () => {
+    const { cycle, run, lib, fixed, free } = setup()
+    fixed.sets = 4
+    free.sets = 2
+    const steps = flattenPlan(cycle)
+    const session = startSession({ run, step: steps[0], exercises: lib.all(), sessions: [], now: T0 })
+
+    expect(session.exercises[0].sets.map((set) => set.reps)).toEqual([12, 10, 10, 10])
+    expect(session.exercises[1].sets.map((set) => set.reps)).toEqual([12, 10])
+    // a prescrição do bloco continua intacta
+    expect(session.prescription.reps).toEqual([12, 10, 10])
+  })
+
+  it('faixa de reps: a série começa no limite inferior', () => {
+    const { cycle, run, lib } = setup()
+    cycle.mesocycles[0].blocks[0].weeks[0] = createPrescription({ reps: [10, 8, 8] })
+    cycle.mesocycles[0].blocks[0].weeks[0].repsMax = [12, 10, 10]
+    const steps = flattenPlan(cycle)
+    const session = startSession({ run, step: steps[0], exercises: lib.all(), sessions: [], now: T0 })
+
+    expect(session.exercises[0].sets.map((set) => set.reps)).toEqual([10, 8, 8])
+  })
+
+  it('removeLoggedSet tira a última série e mantém ao menos uma', () => {
+    const { steps, run, lib, fixed } = setup()
+    let session = startSession({ run, step: steps[0], exercises: lib.all(), sessions: [], now: T0 })
+    session = removeLoggedSet(session, fixed.id)
+    expect(session.exercises[0].sets).toHaveLength(2)
+    session = removeLoggedSet(removeLoggedSet(session, fixed.id), fixed.id)
+    expect(session.exercises[0].sets).toHaveLength(1)
   })
 })

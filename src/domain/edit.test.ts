@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  describeReps,
+  duplicateWorkout,
   findOrCreateExercise,
+  prescriptionForSlot,
+  repsRange,
   moveItem,
   removeAt,
   replaceAt,
@@ -125,5 +129,40 @@ describe('blockWorkoutTotal', () => {
     expect(blockWorkoutTotal(block, cycle)).toBe(3 * 3 + 2)
     expect(blockWorkoutTotal({ ...block, deload: false }, cycle)).toBe(9)
     expect(blockWorkoutTotal(block, { ...cycle, deload: null })).toBe(9)
+  })
+})
+
+describe('faixas de reps e séries por vaga', () => {
+  it('repsRange, formatRepsRange e describeReps', () => {
+    const fixed = createPrescription({ reps: [10, 8], reserveReps: [2, 1] })
+    expect(describeReps(fixed)).toBe('10 / 8')
+    const range = { ...fixed, repsMax: [12, 10] }
+    expect(repsRange(range, 1)).toEqual({ min: 8, max: 10 })
+    expect(repsRange(range, 5)).toEqual({ min: 8, max: 10 }) // além da última: repete a última
+    expect(describeReps(range)).toBe('10–12 / 8–10')
+  })
+
+  it('resizeSeries acompanha repsMax', () => {
+    const range = { ...createPrescription({ reps: [10, 8], reserveReps: [2, 1] }), repsMax: [12, 10] }
+    expect(resizeSeries(range, 3).repsMax).toEqual([12, 10, 10])
+    expect(resizeSeries(range, 1).repsMax).toEqual([12])
+  })
+
+  it('prescriptionForSlot só muda quando há override', () => {
+    const base = createPrescription({ reps: [10, 8], reserveReps: [2, 1] })
+    expect(prescriptionForSlot(base, null)).toBe(base)
+    expect(prescriptionForSlot(base, 2)).toBe(base)
+    expect(prescriptionForSlot(base, 4).reps).toEqual([10, 8, 8, 8])
+  })
+
+  it('duplicateWorkout gera ids novos e mantém exercícios', () => {
+    const workout = createWorkout('Superiores', ['Peitoral', 'Costas'])
+    workout.slots[0].sets = 4
+    const copy = duplicateWorkout(workout)
+    expect(copy.id).not.toBe(workout.id)
+    expect(copy.name).toBe('Superiores (cópia)')
+    expect(copy.slots.map((slot) => slot.muscleGroup)).toEqual(['Peitoral', 'Costas'])
+    expect(copy.slots[0].id).not.toBe(workout.slots[0].id)
+    expect(copy.slots[0].sets).toBe(4)
   })
 })

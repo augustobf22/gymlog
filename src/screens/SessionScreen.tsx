@@ -9,8 +9,11 @@ import {
   addLoggedSet,
   describePerformance,
   estimateMinutes,
+  formatRepsRange,
   previousPerformance,
   removeLoggedExercise,
+  removeLoggedSet,
+  repsRange,
   sessionProgress,
   setWeightFrom,
   swapExercise,
@@ -218,14 +221,17 @@ export function SessionScreen({
       <section className="workout-goal-card" aria-label="Meta por exercício">
         <span className="workout-eyebrow session-goal-eyebrow">META POR EXERCÍCIO</span>
         <div className="session-goal-grid">
-          {prescription.reps.map((reps, index) => (
+          {prescription.reps.map((_, index) => (
             <div key={index}>
               <span>Série {index + 1}</span>
-              <strong>{reps}</strong>
+              <strong>{formatRepsRange(repsRange(prescription, index))}</strong>
               <small>reps · RIR {prescription.reserveReps[index]}</small>
             </div>
           ))}
         </div>
+      </section>
+
+      <section className="rest-timer-sticky" aria-label="Cronômetro de descanso">
         <div className="workout-rest-timer">
           <div className="rest-timer-readout">
             <span className="workout-eyebrow">
@@ -339,16 +345,23 @@ export function SessionScreen({
                             <Icon src={checkIcon} tone="accent" />
                           </button>
                         </div>
-                        {prescription.reps[index] !== undefined && (
-                          <small className="set-target">
-                            meta {prescription.reps[index]} · RIR {prescription.reserveReps[index]}
-                          </small>
-                        )}
+                        <small className="set-target">
+                          meta {formatRepsRange(repsRange(prescription, index))} · RIR{' '}
+                          {prescription.reserveReps[Math.min(index, prescription.reserveReps.length - 1)]}
+                        </small>
                       </div>
                     ))}
                     <div className="exercise-tools">
                       <button type="button" onClick={() => onChange(addLoggedSet(session, logged.slotId))}>
                         + Série
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Remover última série de ${exercise?.name || group || 'exercício'}`}
+                        disabled={logged.sets.length <= 1}
+                        onClick={() => onChange(removeLoggedSet(session, logged.slotId))}
+                      >
+                        − Série
                       </button>
                       {isExtra && (
                         <button

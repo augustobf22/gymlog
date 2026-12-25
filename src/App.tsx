@@ -21,6 +21,8 @@ import {
   startSession,
   stepForSession,
   findActiveSession,
+  duplicateWorkout,
+  MAX_WORKOUTS_PER_WEEK,
   type PlanStep,
   type WorkoutSession,
   type Block,
@@ -324,6 +326,27 @@ export default function App() {
           exercises={data.exercises}
           backLabel={block.name || 'Bloco'}
           eyebrow="TREINO · EDIÇÃO"
+          defaultSets={block.weeks[0]?.reps.length ?? 1}
+          onDuplicate={
+            block.workouts.length >= MAX_WORKOUTS_PER_WEEK
+              ? undefined
+              : () => {
+                  const copy = duplicateWorkout(workout)
+                  updateBlock(cycle.id, mesocycle.id, block.id, (current) => {
+                    const at = current.workouts.findIndex((item) => item.id === workout.id)
+                    const workouts = [...current.workouts]
+                    workouts.splice(at + 1, 0, copy)
+                    return { ...current, workouts }
+                  })
+                  go({
+                    name: 'workout',
+                    cycleId: cycle.id,
+                    mesocycleId: mesocycle.id,
+                    blockId: block.id,
+                    workoutId: copy.id,
+                  })
+                }
+          }
           onBack={() =>
             setRoute({
               name: 'block',
@@ -355,6 +378,18 @@ export default function App() {
           exercises={data.exercises}
           backLabel="Template de deload"
           eyebrow="DELOAD · TREINO FULL BODY"
+          defaultSets={cycle.deload.prescription.reps.length}
+          onDuplicate={() => {
+            const copy = duplicateWorkout(workout)
+            updateCycle(cycle.id, (current) => {
+              if (!current.deload) return current
+              const at = current.deload.workouts.findIndex((item) => item.id === workout.id)
+              const workouts = [...current.deload.workouts]
+              workouts.splice(at + 1, 0, copy)
+              return { ...current, deload: { ...current.deload, workouts } }
+            })
+            go({ name: 'deload-workout', cycleId: cycle.id, workoutId: copy.id })
+          }}
           onBack={() => setRoute({ name: 'deload', cycleId: cycle.id })}
           onChange={(next) =>
             updateCycle(cycle.id, (current) =>

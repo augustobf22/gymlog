@@ -1575,3 +1575,66 @@
   flex-direction: column;
   gap: 8px;
 }
+
+/* Cronômetro de descanso: fica visível ao rolar a lista de exercícios. */
+.rest-timer-sticky {
+  position: sticky;
+  top: 8px;
+  z-index: 20;
+  border: 1px solid var(--border-strong, var(--border));
+  border-radius: 16px;
+  background: var(--surface-elevated, var(--surface));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.rest-timer-sticky .workout-rest-timer {
+  min-height: 0;
+  padding: 10px 16px;
+  border-top: 0;
+}
+
+.rest-timer-sticky .rest-timer-readout strong {
+  font-size: 30px;
+}
+
+/* Séries por vaga no editor de treino */
+.slot-sets-field {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.slot-sets-field > span {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.slot-sets-field small {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.slot-sets-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.slot-sets-stepper strong {
+  min-width: 24px;
+  text-align: center;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.slot-sets-stepper .stepper-inline {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border-strong, var(--border));
+  border-radius: 10px;
+  font-size: 20px;
+}
+
+.slot-sets-stepper .stepper-inline:disabled {
+  opacity: 0.4;
+}

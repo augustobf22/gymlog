@@ -18,6 +18,8 @@ import { ExercisePicker } from '../components/ExercisePicker'
 import { SortableList } from '../components/SortableList'
 import { BackLink, Screen } from '../components/Screen'
 
+const MAX_SLOT_SETS = 10
+
 /**
  * Edita um treino do template: nome e vagas por grupo muscular.
  * Vaga "livre": o exercício é escolhido na hora do treino. Vaga "fixa": é sempre o mesmo.
@@ -31,6 +33,8 @@ export function WorkoutEditorScreen({
   onBack,
   onChange,
   onCreateExercise,
+  onDuplicate,
+  defaultSets,
 }: {
   workout: Workout
   exercises: Exercise[]
@@ -39,6 +43,10 @@ export function WorkoutEditorScreen({
   onBack: () => void
   onChange: (workout: Workout) => void
   onCreateExercise: (input: NewExercise) => Exercise
+  /** Quando presente, mostra o botão "Duplicar treino". */
+  onDuplicate?: () => void
+  /** Séries que a prescrição do bloco dá a cada vaga (as vagas podem mudar o número). */
+  defaultSets: number
 }) {
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [pickerSlotId, setPickerSlotId] = useState<string | null>(null)
@@ -57,6 +65,12 @@ export function WorkoutEditorScreen({
     const slot = createSlot('')
     onChange({ ...workout, slots: [...workout.slots, slot] })
     setExpandedId(slot.id)
+  }
+
+  const setSlotSets = (slot: Slot, value: number) => {
+    const next = Math.min(Math.max(value, 1), MAX_SLOT_SETS)
+    // igual ao padrão = sem override, para a vaga acompanhar o bloco
+    updateSlot(slot.id, { sets: next === defaultSets ? null : next })
   }
 
   const setMode = (slot: Slot, mode: Slot['mode']) => {
@@ -180,6 +194,45 @@ export function WorkoutEditorScreen({
                       </button>
                     )}
 
+                    <div className="slot-sets-field">
+                      <span>Séries neste treino</span>
+                      <div className="slot-sets-stepper">
+                        <button
+                          type="button"
+                          className="stepper-inline"
+                          aria-label={`Diminuir séries (${slot.muscleGroup || index + 1})`}
+                          disabled={(slot.sets ?? defaultSets) <= 1}
+                          onClick={() => setSlotSets(slot, (slot.sets ?? defaultSets) - 1)}
+                        >
+                          −
+                        </button>
+                        <strong aria-label="Séries da vaga">{slot.sets ?? defaultSets}</strong>
+                        <button
+                          type="button"
+                          className="stepper-inline"
+                          aria-label={`Aumentar séries (${slot.muscleGroup || index + 1})`}
+                          disabled={(slot.sets ?? defaultSets) >= MAX_SLOT_SETS}
+                          onClick={() => setSlotSets(slot, (slot.sets ?? defaultSets) + 1)}
+                        >
+                          +
+                        </button>
+                      </div>
+                      <small>
+                        {slot.sets == null || slot.sets === defaultSets
+                          ? `Padrão do bloco (${defaultSets})`
+                          : `Padrão do bloco: ${defaultSets}`}
+                      </small>
+                      {slot.sets != null && slot.sets !== defaultSets && (
+                        <button
+                          type="button"
+                          className="link-action"
+                          onClick={() => updateSlot(slot.id, { sets: null })}
+                        >
+                          Voltar ao padrão
+                        </button>
+                      )}
+                    </div>
+
                     <div className="slot-actions">
                       <button
                         type="button"
@@ -235,6 +288,12 @@ export function WorkoutEditorScreen({
         <Icon src={checkIcon} tone="on-accent" />
         <span>Salvar treino</span>
       </button>
+
+      {onDuplicate && (
+        <button type="button" className="secondary-action" onClick={onDuplicate}>
+          <span>Duplicar treino</span>
+        </button>
+      )}
 
       {pickerSlot && (
         <ExercisePicker

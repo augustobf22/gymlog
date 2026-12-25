@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import {
+  describeReps,
   findActiveSession,
   getPlanProgress,
   planIssues,
+  prescriptionForSlot,
   positionKey,
   resolvedKeys,
   type Exercise,
@@ -114,7 +116,10 @@ export function HomeScreen({
   const exerciseName = (id: string | null) =>
     id ? exercises.find((exercise) => exercise.id === id)?.name : undefined
 
-  const totalSets = shown.prescription.reps.length
+  const totalSets = shown.workout.slots.reduce(
+    (sum, slot) => sum + prescriptionForSlot(shown.prescription, slot.sets).reps.length,
+    0,
+  )
   const today = new Date(nowMs)
     .toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
     .replace('-feira', '')
@@ -147,7 +152,7 @@ export function HomeScreen({
         <h1>{shown.workout.name}</h1>
         <p className="next-meta">
           {plural(shown.workout.slots.length, 'exercício', 'exercícios')} ·{' '}
-          {plural(totalSets, 'série', 'séries')} · {shown.prescription.reps.join('/')} reps
+          {plural(totalSets, 'série', 'séries')} · {describeReps(shown.prescription, '/')} reps
         </p>
 
         <ul className="next-slots">
