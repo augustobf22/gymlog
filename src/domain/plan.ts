@@ -1,3 +1,4 @@
+import { prescriptionForWorkout } from './edit'
 import type {
   Block,
   Id,
@@ -78,7 +79,7 @@ export function flattenPlan(cycle: TrainingCycle): PlanStep[] {
             mesocycle,
             block,
             workout,
-            prescription,
+            prescription: prescriptionForWorkout(prescription, workout),
             weekNumber,
             weekInBlock: index + 1,
             isDeload: false,
@@ -102,7 +103,7 @@ export function flattenPlan(cycle: TrainingCycle): PlanStep[] {
               mesocycle,
               block,
               workout,
-              prescription: cycle.deload.prescription,
+              prescription: prescriptionForWorkout(cycle.deload.prescription, workout),
               weekNumber,
               weekInBlock: block.weeks.length + 1,
               isDeload: true,

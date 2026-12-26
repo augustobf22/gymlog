@@ -73,7 +73,14 @@ function isSlot(value: unknown): value is Slot {
 
 function isWorkout(value: unknown): value is Workout {
   return (
-    isRecord(value) && isString(value.id) && isString(value.name) && isArrayOf(value.slots, isSlot)
+    isRecord(value) &&
+    isString(value.id) &&
+    isString(value.name) &&
+    isArrayOf(value.slots, isSlot) &&
+    (value.repsTarget === undefined ||
+      (isRecord(value.repsTarget) &&
+        Number.isFinite(value.repsTarget.min) &&
+        Number.isFinite(value.repsTarget.max)))
   )
 }
 

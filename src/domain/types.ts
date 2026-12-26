@@ -64,6 +64,8 @@ export type Workout = {
   id: Id
   name: string
   slots: Slot[]
+  /** Faixa de reps própria do treino. Substitui a da semana, em todas as séries. */
+  repsTarget?: { min: number; max: number }
 }
 
 export type Block = {
