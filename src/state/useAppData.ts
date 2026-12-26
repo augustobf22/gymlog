@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import { loadAppData, saveAppData, type AppData } from '../domain'
+import { loadAppData, saveAppData, syncOpenSessions, type AppData } from '../domain'
 
 /**
  * Dados do app em memória + persistência no `localStorage`.
@@ -11,7 +11,8 @@ export function useAppData() {
     const result = loadAppData(window.localStorage)
     const warnings = result.report?.warnings ?? []
     return {
-      data: result.data,
+      // Treino iniciado antes de uma mudança no plano passa a usar a meta atual.
+      data: syncOpenSessions(result.data),
       message:
         result.message ??
         (warnings.length > 0 ? `Dados antigos convertidos. ${warnings.join(' ')}` : null),
