@@ -1,4 +1,4 @@
-import { prescriptionForSlot, repsRange } from './edit'
+import { repsRange, slotPrescription } from './edit'
 import { flattenPlan, type PlanStep } from './plan'
 import { stepForSession } from './session'
 import type { AppData, LoggedSet, Prescription, WorkoutSession } from './types'
@@ -12,7 +12,10 @@ function samePrescription(a: Prescription, b: Prescription): boolean {
     sameList(a.reps, b.reps) &&
     sameList(limits(a), limits(b)) &&
     sameList(a.reserveReps, b.reserveReps) &&
-    a.restSeconds === b.restSeconds
+    a.restSeconds === b.restSeconds &&
+    (a.auxiliary && b.auxiliary
+      ? samePrescription(a.auxiliary, b.auxiliary)
+      : a.auxiliary === b.auxiliary)
   )
 }
 
@@ -38,18 +41,25 @@ function syncSets(sets: LoggedSet[], before: Prescription, after: Prescription):
 /** Leva a meta atual do plano para um treino em andamento. */
 export function syncSession(session: WorkoutSession, step: PlanStep): WorkoutSession {
   if (session.status !== 'in-progress') return session
-  if (samePrescription(session.prescription, step.prescription)) return session
+  const slotOf = (slotId: string) => step.workout.slots.find((slot) => slot.id === slotId)
+  const sameRoles = session.exercises.every((logged) => {
+    const slot = slotOf(logged.slotId)
+    return !slot || Boolean(slot.auxiliary) === Boolean(logged.auxiliary)
+  })
+  if (sameRoles && samePrescription(session.prescription, step.prescription)) return session
   return {
     ...session,
     prescription: step.prescription,
     exercises: session.exercises.map((logged) => {
-      const override = step.workout.slots.find((slot) => slot.id === logged.slotId)?.sets
+      const slot = slotOf(logged.slotId)
+      const auxiliary = slot ? slot.auxiliary : logged.auxiliary
       return {
         ...logged,
+        ...(slot ? { auxiliary: Boolean(auxiliary) } : {}),
         sets: syncSets(
           logged.sets,
-          prescriptionForSlot(session.prescription, override),
-          prescriptionForSlot(step.prescription, override),
+          slotPrescription(session.prescription, { sets: slot?.sets, auxiliary: logged.auxiliary }),
+          slotPrescription(step.prescription, { sets: slot?.sets, auxiliary }),
         ),
       }
     }),

@@ -1,6 +1,6 @@
 import { positionKey, type PlanStep } from './plan'
 import { newId } from './factories'
-import { prescriptionForSlot, repsRange } from './edit'
+import { repsRange, slotPrescription, targetFor } from './edit'
 import type {
   Exercise,
   Id,
@@ -85,12 +85,14 @@ function loggedFor(
   exercise: Exercise | undefined,
   prescription: Prescription,
   sessions: WorkoutSession[],
+  auxiliary?: boolean,
 ): LoggedExercise {
   const previous = exercise ? previousPerformance(sessions, exercise.id) : null
   return {
     slotId,
     exerciseId: exercise?.id ?? null,
     sets: seedSets(prescription, exercise, previous),
+    ...(auxiliary ? { auxiliary } : {}),
   }
 }
 
@@ -119,8 +121,9 @@ export function startSession(input: {
       loggedFor(
         slot.id,
         exercises.find((exercise) => exercise.id === slot.exerciseId),
-        prescriptionForSlot(step.prescription, slot.sets),
+        slotPrescription(step.prescription, slot),
         sessions,
+        slot.auxiliary,
       ),
     ),
   }
@@ -157,7 +160,7 @@ export function swapExercise(
     ...session,
     exercises: session.exercises.map((logged) => {
       if (logged.slotId !== slotId) return logged
-      const seeded = seedSets(session.prescription, exercise, previous)
+      const seeded = seedSets(targetFor(session.prescription, logged.auxiliary), exercise, previous)
       return {
         ...logged,
         exerciseId: exercise.id,

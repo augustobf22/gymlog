@@ -207,6 +207,34 @@ export function BlockScreen({
                         onChange({ ...block, weeks: replaceAt(block.weeks, index, next) })
                       }
                     />
+                    <label className="same-weeks-toggle">
+                      <input
+                        type="checkbox"
+                        checked={week.auxiliary !== undefined}
+                        onChange={(event) => {
+                          const { auxiliary: _auxiliary, ...main } = week
+                          void _auxiliary
+                          const next = event.target.checked ? { ...main, auxiliary: main } : main
+                          onChange({ ...block, weeks: replaceAt(block.weeks, index, next) })
+                        }}
+                      />
+                      <span>Meta própria para exercícios auxiliares</span>
+                    </label>
+                    {week.auxiliary && (
+                      <>
+                        <p className="section-hint">Auxiliares</p>
+                        <PrescriptionFields
+                          prescription={week.auxiliary}
+                          labelPrefix={`Semana ${index + 1}, auxiliares`}
+                          onChange={(auxiliary) =>
+                            onChange({
+                              ...block,
+                              weeks: replaceAt(block.weeks, index, { ...week, auxiliary }),
+                            })
+                          }
+                        />
+                      </>
+                    )}
                     {index > 0 && (
                       <button
                         type="button"
