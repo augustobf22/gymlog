@@ -88,6 +88,22 @@ export function slotPrescription(
   return prescriptionForSlot(targetFor(prescription, slot?.auxiliary), slot?.sets)
 }
 
+/** Meta da semana com a faixa de reps do treino, se ele tiver uma. */
+export function prescriptionForWorkout(
+  prescription: Prescription,
+  workout: Pick<Workout, 'repsTarget'>,
+): Prescription {
+  const target = workout.repsTarget
+  if (!target) return prescription
+  const apply = <T extends Omit<Prescription, 'auxiliary'>>(item: T): T => ({
+    ...item,
+    reps: item.reps.map(() => target.min),
+    repsMax: item.reps.map(() => Math.max(target.min, target.max)),
+  })
+  const { auxiliary } = prescription
+  return { ...apply(prescription), ...(auxiliary ? { auxiliary: apply(auxiliary) } : {}) }
+}
+
 /** Cópia de um treino com ids novos (treino e vagas) e nome "… (cópia)". */
 export function duplicateWorkout(workout: Workout): Workout {
   return {

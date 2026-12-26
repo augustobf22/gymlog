@@ -41,3 +41,19 @@ describe('exercícios auxiliares', () => {
     expect(isPrescription({ ...week, auxiliary: { reps: [] } })).toBe(false)
   })
 })
+
+describe('faixa de reps por treino', () => {
+  it('substitui a da semana só no treino que a define', () => {
+    const light = { ...createWorkout('Sexta', ['Costas']), repsTarget: { min: 25, max: 30 } }
+    const block = { ...createBlock('B', [createWorkout('Segunda', ['Costas']), light]), weeks: [week] }
+    const cycle = {
+      ...createCycle('MAX'),
+      mesocycles: [{ ...createMesocycle('M'), blocks: [block] }],
+    }
+    const [normal, high] = flattenPlan(cycle)
+    expect(normal.prescription).toBe(week)
+    expect(high.prescription.reps).toEqual([25, 25, 25])
+    expect(high.prescription.repsMax).toEqual([30, 30, 30])
+    expect(high.prescription.reserveReps).toEqual(week.reserveReps)
+  })
+})

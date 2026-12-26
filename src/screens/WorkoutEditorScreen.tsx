@@ -14,6 +14,7 @@ import {
   type Slot,
   type Workout,
 } from '../domain'
+import { NumericField } from '../components/NumericField'
 import { ExercisePicker } from '../components/ExercisePicker'
 import { SortableList } from '../components/SortableList'
 import { BackLink, Screen } from '../components/Screen'
@@ -112,6 +113,46 @@ export function WorkoutEditorScreen({
       <p className="cycle-description">
         Uma vaga por grupo muscular. Deixe-a livre ou fixe um exercício.
       </p>
+
+      <label className="same-weeks-toggle">
+        <input
+          type="checkbox"
+          checked={workout.repsTarget !== undefined}
+          onChange={(event) => {
+            const { repsTarget: _repsTarget, ...rest } = workout
+            void _repsTarget
+            onChange(event.target.checked ? { ...rest, repsTarget: { min: 15, max: 20 } } : rest)
+          }}
+        />
+        <span>Faixa de reps própria deste treino</span>
+      </label>
+      {workout.repsTarget && (
+        <div className="field-grid">
+          <NumericField
+            label="Mínimo"
+            value={workout.repsTarget.min}
+            unit="reps"
+            min={1}
+            max={30}
+            onChange={(min) =>
+              onChange({
+                ...workout,
+                repsTarget: { min, max: Math.max(min, workout.repsTarget!.max) },
+              })
+            }
+          />
+          <NumericField
+            label="Máximo"
+            value={workout.repsTarget.max}
+            unit="reps"
+            min={workout.repsTarget.min}
+            max={30}
+            onChange={(max) =>
+              onChange({ ...workout, repsTarget: { ...workout.repsTarget!, max } })
+            }
+          />
+        </div>
+      )}
 
       <section className="mesocycle-section">
         <h2>Vagas por grupo muscular</h2>
