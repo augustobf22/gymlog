@@ -1,6 +1,6 @@
 import {
   describeReps,
-  prescriptionForSlot,
+  slotPrescription,
   type Exercise,
   type PlanStep,
   type WorkoutSession,
@@ -84,7 +84,7 @@ export function WorkoutModal({
                 )
               })
             : step.workout.slots.map((slot) => {
-                const planned = prescriptionForSlot(prescription, slot.sets)
+                const planned = slotPrescription(prescription, slot)
                 const exercise = find(slot.exerciseId)
                 return (
                   <li key={slot.id}>
@@ -96,6 +96,8 @@ export function WorkoutModal({
                       {slot.muscleGroup || 'Exercício'} ·{' '}
                       {plural(planned.reps.length, 'série', 'séries')} ·{' '}
                       {describeReps(planned, '/')} reps
+                      {slot.auxiliary &&
+                        ` · auxiliar, RIR ${planned.reserveReps.join('/')}, ${planned.restSeconds} s`}
                     </small>
                   </li>
                 )

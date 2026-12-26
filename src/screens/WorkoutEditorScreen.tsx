@@ -35,6 +35,7 @@ export function WorkoutEditorScreen({
   onCreateExercise,
   onDuplicate,
   defaultSets,
+  auxiliarySets,
 }: {
   workout: Workout
   exercises: Exercise[]
@@ -47,6 +48,8 @@ export function WorkoutEditorScreen({
   onDuplicate?: () => void
   /** Séries que a prescrição do bloco dá a cada vaga (as vagas podem mudar o número). */
   defaultSets: number
+  /** Séries da meta auxiliar. Ausente = o treino não usa auxiliares (deload). */
+  auxiliarySets?: number
 }) {
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [pickerSlotId, setPickerSlotId] = useState<string | null>(null)
@@ -67,10 +70,12 @@ export function WorkoutEditorScreen({
     setExpandedId(slot.id)
   }
 
+  const baseSets = (slot: Slot) => (slot.auxiliary && auxiliarySets) || defaultSets
+
   const setSlotSets = (slot: Slot, value: number) => {
     const next = Math.min(Math.max(value, 1), MAX_SLOT_SETS)
     // igual ao padrão = sem override, para a vaga acompanhar o bloco
-    updateSlot(slot.id, { sets: next === defaultSets ? null : next })
+    updateSlot(slot.id, { sets: next === baseSets(slot) ? null : next })
   }
 
   const setMode = (slot: Slot, mode: Slot['mode']) => {
@@ -139,6 +144,7 @@ export function WorkoutEditorScreen({
                   >
                     <span className="slot-copy">
                       <strong>{slot.muscleGroup || 'Novo grupo'}</strong>
+                      {slot.auxiliary && <small>Auxiliar</small>}
                       {slot.mode === 'fixed' && exercise && <small>{exercise.name}</small>}
                     </span>
                     <span className={`slot-badge ${slot.mode}`}>
@@ -194,6 +200,25 @@ export function WorkoutEditorScreen({
                       </button>
                     )}
 
+                    {auxiliarySets !== undefined && (
+                      <div className="segmented" role="group" aria-label="Papel do exercício">
+                        <button
+                          type="button"
+                          aria-pressed={!slot.auxiliary}
+                          onClick={() => updateSlot(slot.id, { auxiliary: false })}
+                        >
+                          Principal
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={Boolean(slot.auxiliary)}
+                          onClick={() => updateSlot(slot.id, { auxiliary: true })}
+                        >
+                          Auxiliar
+                        </button>
+                      </div>
+                    )}
+
                     <div className="slot-sets-field">
                       <span>Séries neste treino</span>
                       <div className="slot-sets-stepper">
@@ -201,28 +226,28 @@ export function WorkoutEditorScreen({
                           type="button"
                           className="stepper-inline"
                           aria-label={`Diminuir séries (${slot.muscleGroup || index + 1})`}
-                          disabled={(slot.sets ?? defaultSets) <= 1}
-                          onClick={() => setSlotSets(slot, (slot.sets ?? defaultSets) - 1)}
+                          disabled={(slot.sets ?? baseSets(slot)) <= 1}
+                          onClick={() => setSlotSets(slot, (slot.sets ?? baseSets(slot)) - 1)}
                         >
                           −
                         </button>
-                        <strong aria-label="Séries da vaga">{slot.sets ?? defaultSets}</strong>
+                        <strong aria-label="Séries da vaga">{slot.sets ?? baseSets(slot)}</strong>
                         <button
                           type="button"
                           className="stepper-inline"
                           aria-label={`Aumentar séries (${slot.muscleGroup || index + 1})`}
-                          disabled={(slot.sets ?? defaultSets) >= MAX_SLOT_SETS}
-                          onClick={() => setSlotSets(slot, (slot.sets ?? defaultSets) + 1)}
+                          disabled={(slot.sets ?? baseSets(slot)) >= MAX_SLOT_SETS}
+                          onClick={() => setSlotSets(slot, (slot.sets ?? baseSets(slot)) + 1)}
                         >
                           +
                         </button>
                       </div>
                       <small>
-                        {slot.sets == null || slot.sets === defaultSets
-                          ? `Padrão do bloco (${defaultSets})`
-                          : `Padrão do bloco: ${defaultSets}`}
+                        {slot.sets == null || slot.sets === baseSets(slot)
+                          ? `Padrão do bloco (${baseSets(slot)})`
+                          : `Padrão do bloco: ${baseSets(slot)}`}
                       </small>
-                      {slot.sets != null && slot.sets !== defaultSets && (
+                      {slot.sets != null && slot.sets !== baseSets(slot) && (
                         <button
                           type="button"
                           className="link-action"

@@ -4,7 +4,7 @@ import {
   findActiveSession,
   getPlanProgress,
   planIssues,
-  prescriptionForSlot,
+  slotPrescription,
   positionKey,
   resolvedKeys,
   type Exercise,
@@ -117,7 +117,7 @@ export function HomeScreen({
     id ? exercises.find((exercise) => exercise.id === id)?.name : undefined
 
   const totalSets = shown.workout.slots.reduce(
-    (sum, slot) => sum + prescriptionForSlot(shown.prescription, slot.sets).reps.length,
+    (sum, slot) => sum + slotPrescription(shown.prescription, slot).reps.length,
     0,
   )
   const today = new Date(nowMs)

@@ -1,6 +1,6 @@
 import { createPrescription, createWorkout, newId, normalizeLength } from './factories'
 import { slug } from './text'
-import type { Exercise, Prescription, Workout } from './types'
+import type { Exercise, Prescription, Workout, Slot } from './types'
 
 /** Máximo de treinos distintos por semana de um bloco. */
 export const MAX_WORKOUTS_PER_WEEK = 7
@@ -13,6 +13,7 @@ function clonePrescription(prescription: Prescription): Prescription {
     reserveReps: [...prescription.reserveReps],
     ...(prescription.repsMax ? { repsMax: [...prescription.repsMax] } : {}),
     restSeconds: prescription.restSeconds,
+    ...(prescription.auxiliary ? { auxiliary: clonePrescription(prescription.auxiliary) } : {}),
   }
 }
 
@@ -72,6 +73,19 @@ export function prescriptionForSlot(
 ): Prescription {
   if (!sets || sets < 1 || sets === prescription.reps.length) return prescription
   return resizeSeries(prescription, sets)
+}
+
+/** Meta principal ou auxiliar da semana. */
+export function targetFor(prescription: Prescription, auxiliary?: boolean): Prescription {
+  return (auxiliary && prescription.auxiliary) || prescription
+}
+
+/** Meta de uma vaga: principal ou auxiliar, com o número de séries da vaga. */
+export function slotPrescription(
+  prescription: Prescription,
+  slot?: Pick<Slot, 'sets' | 'auxiliary'>,
+): Prescription {
+  return prescriptionForSlot(targetFor(prescription, slot?.auxiliary), slot?.sets)
 }
 
 /** Cópia de um treino com ids novos (treino e vagas) e nome "… (cópia)". */

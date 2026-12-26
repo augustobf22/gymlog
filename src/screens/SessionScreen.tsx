@@ -8,6 +8,7 @@ import {
   addExtraExercise,
   addLoggedSet,
   describePerformance,
+  describeReps,
   estimateMinutes,
   formatRepsRange,
   previousPerformance,
@@ -17,6 +18,7 @@ import {
   sessionProgress,
   setWeightFrom,
   swapExercise,
+  targetFor,
   unresolvedExercises,
   updateLoggedSet,
   type Exercise,
@@ -127,11 +129,14 @@ export function SessionScreen({
     return () => window.clearInterval(id)
   }, [running])
 
-  const startTimer = () => {
+  // Cada exercício pode ter um descanso diferente (principal ou auxiliar).
+  const [restSeconds, setRestSeconds] = useState(prescription.restSeconds)
+  const startTimer = (seconds = restSeconds) => {
     const now = Date.now()
-    setTimer({ endsAt: now + prescription.restSeconds * 1000, now })
+    setRestSeconds(seconds)
+    setTimer({ endsAt: now + seconds * 1000, now })
   }
-  const remaining = timer ? Math.max(0, Math.ceil((timer.endsAt - timer.now) / 1000)) : prescription.restSeconds
+  const remaining = timer ? Math.max(0, Math.ceil((timer.endsAt - timer.now) / 1000)) : restSeconds
 
   const exerciseById = (id: Id | null) => exercises.find((exercise) => exercise.id === id)
   const slotGroup = (logged: LoggedExercise) =>
@@ -148,7 +153,7 @@ export function SessionScreen({
     onChange(next)
     setProblem(null)
     if (!completing) return
-    startTimer()
+    startTimer(targetFor(prescription, logged.auxiliary).restSeconds)
     const updated = next.exercises.find((item) => item.slotId === logged.slotId)
     if (updated && updated.sets.every((set) => set.completed)) {
       const following = next.exercises.find(
@@ -229,13 +234,19 @@ export function SessionScreen({
             </div>
           ))}
         </div>
+        {prescription.auxiliary && session.exercises.some((logged) => logged.auxiliary) && (
+          <p className="session-goal-auxiliary">
+            Auxiliares: {describeReps(prescription.auxiliary, '/')} reps · RIR{' '}
+            {prescription.auxiliary.reserveReps.join('/')} · {prescription.auxiliary.restSeconds} s
+          </p>
+        )}
       </section>
 
       <section className="rest-timer-sticky" aria-label="Cronômetro de descanso">
         <div className="workout-rest-timer">
           <div className="rest-timer-readout">
             <span className="workout-eyebrow">
-              {timer === null ? `DESCANSO · ${prescription.restSeconds} s` : 'DESCANSO'}
+              {timer === null ? `DESCANSO · ${restSeconds} s` : 'DESCANSO'}
             </span>
             <strong aria-live="off" className={timer && !running ? 'timer-done' : ''}>
               {formatClock(remaining)}
@@ -246,7 +257,7 @@ export function SessionScreen({
               Parar
             </button>
           ) : (
-            <button type="button" className="timer-toggle-button" onClick={startTimer}>
+            <button type="button" className="timer-toggle-button" onClick={() => startTimer()}>
               <Icon src={restIcon} tone="muted" />
               {timer ? 'Reiniciar' : 'Iniciar'}
             </button>
@@ -264,6 +275,7 @@ export function SessionScreen({
             const done = logged.sets.filter((set) => set.completed).length
             const last = exercise ? previousPerformance(allSessions, exercise.id) : null
             const isExtra = logged.slotId.startsWith('extra')
+            const target = targetFor(prescription, logged.auxiliary)
 
             return (
               <article
@@ -281,7 +293,8 @@ export function SessionScreen({
                     <span className="exercise-card-copy">
                       <strong>{exercise?.name ?? 'Escolher exercício'}</strong>
                       <small>
-                        {group || 'Extra'} · {done}/{logged.sets.length} séries
+                        {group || 'Extra'}
+                        {logged.auxiliary ? ' · auxiliar' : ''} · {done}/{logged.sets.length} séries
                         {done === logged.sets.length && logged.sets.length > 0 ? ' ✓' : ''}
                       </small>
                     </span>
@@ -346,8 +359,8 @@ export function SessionScreen({
                           </button>
                         </div>
                         <small className="set-target">
-                          meta {formatRepsRange(repsRange(prescription, index))} · RIR{' '}
-                          {prescription.reserveReps[Math.min(index, prescription.reserveReps.length - 1)]}
+                          meta {formatRepsRange(repsRange(target, index))} · RIR{' '}
+                          {target.reserveReps[Math.min(index, target.reserveReps.length - 1)]}
                         </small>
                       </div>
                     ))}

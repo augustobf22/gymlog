@@ -26,6 +26,8 @@ export type Prescription = {
    */
   repsMax?: number[]
   restSeconds: number
+  /** Meta das vagas auxiliares. Ausente = seguem a mesma meta das principais. */
+  auxiliary?: Omit<Prescription, 'auxiliary'>
 }
 
 /** Exercício da biblioteca. Nunca é apagado de verdade, só arquivado (o histórico aponta para ele). */
@@ -53,6 +55,8 @@ export type Slot = {
   exerciseId: Id | null
   /** Número de séries só desta vaga. Ausente/null = segue a prescrição do bloco. */
   sets?: number | null
+  /** Exercício auxiliar: usa `Prescription.auxiliary` quando a semana tiver. */
+  auxiliary?: boolean
 }
 
 /** Treino do template (ex.: "Superiores A"). */
@@ -122,6 +126,8 @@ export type LoggedExercise = {
   /** `null` enquanto uma vaga livre ainda não teve o exercício escolhido. */
   exerciseId: Id | null
   sets: LoggedSet[]
+  /** Copiado da vaga ao iniciar o treino. */
+  auxiliary?: boolean
 }
 
 export type SessionStatus = 'in-progress' | 'completed' | 'skipped'

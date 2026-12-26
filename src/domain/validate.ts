@@ -41,7 +41,8 @@ export function isPrescription(value: unknown): value is Prescription {
     value.reps.length === value.reserveReps.length &&
     (value.repsMax === undefined ||
       (isNumberArray(value.repsMax) && value.repsMax.length === value.reps.length)) &&
-    Number.isFinite(value.restSeconds)
+    Number.isFinite(value.restSeconds) &&
+    (value.auxiliary === undefined || isPrescription(value.auxiliary))
   )
 }
 
@@ -65,7 +66,8 @@ function isSlot(value: unknown): value is Slot {
     isString(value.muscleGroup) &&
     (value.mode === 'free' || value.mode === 'fixed') &&
     isNullableString(value.exerciseId) &&
-    (value.sets === undefined || value.sets === null || Number.isFinite(value.sets))
+    (value.sets === undefined || value.sets === null || Number.isFinite(value.sets)) &&
+    (value.auxiliary === undefined || typeof value.auxiliary === 'boolean')
   )
 }
 

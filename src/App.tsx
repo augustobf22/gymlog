@@ -333,6 +333,7 @@ export default function App() {
           backLabel={block.name || 'Bloco'}
           eyebrow="TREINO · EDIÇÃO"
           defaultSets={block.weeks[0]?.reps.length ?? 1}
+          auxiliarySets={(block.weeks[0]?.auxiliary ?? block.weeks[0])?.reps.length ?? 1}
           onDuplicate={
             block.workouts.length >= MAX_WORKOUTS_PER_WEEK
               ? undefined

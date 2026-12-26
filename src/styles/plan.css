@@ -1688,3 +1688,10 @@
   color: var(--text-2);
   font-size: 11px;
 }
+
+.session-goal-auxiliary {
+  padding: 0 18px 16px;
+  color: var(--text-2);
+  font-size: 12px;
+  text-align: center;
+}
