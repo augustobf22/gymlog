@@ -21,7 +21,7 @@ import {
   startSession,
   syncOpenSessions,
   stepForSession,
-  findActiveSession,
+  findOpenSession,
   duplicateWorkout,
   MAX_WORKOUTS_PER_WEEK,
   type PlanStep,
@@ -118,8 +118,8 @@ export default function App() {
     const current = getData()
     const run = activeRun(current.runs)
     if (!run) return
-    const open = findActiveSession(current.sessions, run.id)
-    if (open && open.position.workoutId === step.position.workoutId && open.workoutName === step.workout.name) {
+    const open = findOpenSession(current.sessions, run.id, step.position)
+    if (open) {
       go({ name: 'session', sessionId: open.id })
       return
     }

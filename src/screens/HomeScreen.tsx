@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import {
   describeReps,
-  findActiveSession,
+  findOpenSession,
   getPlanProgress,
   planIssues,
   slotPrescription,
-  positionKey,
   resolvedKeys,
   type Exercise,
   type PlanStep,
@@ -75,7 +74,6 @@ export function HomeScreen({
   const issues = planIssues(cycle)
   const resolved = resolvedKeys(sessions, run.id)
   const next = progress.next
-  const active = findActiveSession(sessions, run.id)
 
   if (next === null) {
     return (
@@ -107,7 +105,7 @@ export function HomeScreen({
   const pending = sameWeek.filter((step) => !resolved.has(step.key))
   const shown = (pickedKey && pending.find((step) => step.key === pickedKey)) || next
 
-  const activeForShown = active && positionKey(active.position) === shown.key ? active : null
+  const activeForShown = findOpenSession(sessions, run.id, shown.position)
 
   const lastDone = sessions
     .filter((session) => session.runId === run.id && session.status === 'completed' && session.finishedAt)
