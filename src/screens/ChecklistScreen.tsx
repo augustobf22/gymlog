@@ -1,22 +1,33 @@
 import { useState } from 'react'
-import { getPlanProgress, resolvedKeys, type TrainingCycle, type WorkoutSession } from '../domain'
+import {
+  getPlanProgress,
+  positionKey,
+  resolvedKeys,
+  type Exercise,
+  type TrainingCycle,
+  type WorkoutSession,
+} from '../domain'
 import { plural } from '../lib/format'
 import { BackLink, Screen } from '../components/Screen'
 import { PageHeader } from '../components/PageHeader'
+import { WorkoutModal } from '../components/WorkoutModal'
 
 /** Todos os treinos do ciclo em ordem: bolinha vazia = pendente, com check = feito. */
 export function ChecklistScreen({
   cycle,
   runId,
   sessions,
+  exercises,
   onBack,
 }: {
   cycle: TrainingCycle | null
   runId: string | null
   sessions: WorkoutSession[]
+  exercises: Exercise[]
   onBack: () => void
 }) {
   const [open, setOpen] = useState<Set<string> | null>(null)
+  const [viewingKey, setViewingKey] = useState<string | null>(null)
 
   if (!cycle || !runId) {
     return (
@@ -41,6 +52,10 @@ export function ChecklistScreen({
 
   // Por padrão só o mesociclo do próximo treino fica aberto.
   const openIds = open ?? new Set([progress.next?.mesocycle.id ?? cycle.mesocycles[0]?.id ?? ''])
+  const viewing = progress.steps.find((step) => step.key === viewingKey)
+  const viewingSession = sessions.find(
+    (session) => session.runId === runId && positionKey(session.position) === viewingKey,
+  )
   const toggle = (id: string) => {
     const next = new Set(openIds)
     if (next.has(id)) next.delete(id)
@@ -105,21 +120,25 @@ export function ChecklistScreen({
                         const wasSkipped = skipped.has(JSON.stringify(step.position))
                         const isNext = progress.next?.key === step.key
                         return (
-                          <li
-                            key={step.key}
-                            className={`checklist-item${isDone ? ' done' : ''}${isNext ? ' next' : ''}`}
-                          >
-                            <span
-                              className="checklist-dot"
-                              role="img"
-                              aria-label={isDone ? (wasSkipped ? 'Pulado' : 'Feito') : 'Pendente'}
+                          <li key={step.key}>
+                            <button
+                              type="button"
+                              className={`checklist-item${isDone ? ' done' : ''}${isNext ? ' next' : ''}`}
+                              aria-haspopup="dialog"
+                              onClick={() => setViewingKey(step.key)}
                             >
-                              {isDone ? (wasSkipped ? '−' : '✓') : ''}
-                            </span>
-                            <span className="checklist-name">{step.workout.name}</span>
-                            {isDone && !wasSkipped && <small className="status-done">Concluído</small>}
-                            {wasSkipped && <small className="status-skipped">Pulado</small>}
-                            {isNext && <small className="next-pill">PRÓXIMO</small>}
+                              <span
+                                className="checklist-dot"
+                                role="img"
+                                aria-label={isDone ? (wasSkipped ? 'Pulado' : 'Feito') : 'Pendente'}
+                              >
+                                {isDone ? (wasSkipped ? '−' : '✓') : ''}
+                              </span>
+                              <span className="checklist-name">{step.workout.name}</span>
+                              {isDone && !wasSkipped && <small className="status-done">Concluído</small>}
+                              {wasSkipped && <small className="status-skipped">Pulado</small>}
+                              {isNext && <small className="next-pill">PRÓXIMO</small>}
+                            </button>
                           </li>
                         )
                       })}
@@ -131,6 +150,15 @@ export function ChecklistScreen({
           </section>
         )
       })}
+
+      {viewing && (
+        <WorkoutModal
+          step={viewing}
+          session={viewingSession}
+          exercises={exercises}
+          onClose={() => setViewingKey(null)}
+        />
+      )}
     </Screen>
   )
 }

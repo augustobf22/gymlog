@@ -58,10 +58,11 @@ import { WorkoutEditorScreen } from './screens/WorkoutEditorScreen'
 import type { Route } from './state/routes'
 import { mapBlock, mapCycle, mapMesocycle } from './state/updaters'
 import { useAppData } from './state/useAppData'
+import { useRoute } from './state/useRoute'
 
 export default function App() {
   const { data, message, commit, getData } = useAppData()
-  const [route, setRoute] = useState<Route>(() =>
+  const [route, navigate] = useRoute(() =>
     activeRun(data.runs) ? { name: 'home' } : { name: 'start' },
   )
   // Referência de "agora" para textos como "ontem"; atualizada a cada troca de tela.
@@ -79,10 +80,13 @@ export default function App() {
     saveThemePreference(next)
     setThemePref(next)
   }
-  const go = useCallback((next: Route) => {
-    setNowMs(Date.now())
-    setRoute(next)
-  }, [])
+  const go = useCallback(
+    (next: Route, options?: { replace?: boolean }) => {
+      setNowMs(Date.now())
+      navigate(next, options)
+    },
+    [navigate],
+  )
 
   /* ---------- Escrita (cada alteração já é gravada) ---------- */
 
@@ -197,6 +201,7 @@ export default function App() {
         cycle={runCycle}
         runId={runCycle && run ? run.id : null}
         sessions={data.sessions}
+        exercises={data.exercises}
         onBack={() => go({ name: 'home' })}
       />
     )
@@ -305,11 +310,11 @@ export default function App() {
   if (route.name === 'cycle-form') {
     return (
       <CycleFormScreen
-        onBack={() => setRoute({ name: 'start' })}
+        onBack={() => go({ name: 'start' })}
         onConfirm={(name) => {
           const created = createCycle(name)
           commit((current) => ({ ...current, cycles: [...current.cycles, created] }))
-          setRoute({ name: 'cycle', cycleId: created.id })
+          go({ name: 'cycle', cycleId: created.id }, { replace: true })
         }}
       />
     )
@@ -344,11 +349,11 @@ export default function App() {
                     mesocycleId: mesocycle.id,
                     blockId: block.id,
                     workoutId: copy.id,
-                  })
+                  }, { replace: true })
                 }
           }
           onBack={() =>
-            setRoute({
+            go({
               name: 'block',
               cycleId: cycle.id,
               mesocycleId: mesocycle.id,
@@ -388,9 +393,9 @@ export default function App() {
               workouts.splice(at + 1, 0, copy)
               return { ...current, deload: { ...current.deload, workouts } }
             })
-            go({ name: 'deload-workout', cycleId: cycle.id, workoutId: copy.id })
+            go({ name: 'deload-workout', cycleId: cycle.id, workoutId: copy.id }, { replace: true })
           }}
-          onBack={() => setRoute({ name: 'deload', cycleId: cycle.id })}
+          onBack={() => go({ name: 'deload', cycleId: cycle.id })}
           onChange={(next) =>
             updateCycle(cycle.id, (current) =>
               current.deload
@@ -425,13 +430,13 @@ export default function App() {
         backLabel={originBlock ? originBlock.name || 'Bloco' : `Ciclo ${cycle.name}`}
         onBack={() =>
           originBlock && originMesocycle
-            ? setRoute({
+            ? go({
                 name: 'block',
                 cycleId: cycle.id,
                 mesocycleId: originMesocycle.id,
                 blockId: originBlock.id,
               })
-            : setRoute({ name: 'cycle', cycleId: cycle.id })
+            : go({ name: 'cycle', cycleId: cycle.id })
         }
         onCreate={() =>
           updateCycle(cycle.id, (current) => ({ ...current, deload: createDeloadTemplate() }))
@@ -439,7 +444,7 @@ export default function App() {
         onChange={(deload: DeloadTemplate) =>
           updateCycle(cycle.id, (current) => ({ ...current, deload }))
         }
-        onOpenWorkout={(workoutId) => setRoute({ name: 'deload-workout', cycleId: cycle.id, workoutId })}
+        onOpenWorkout={(workoutId) => go({ name: 'deload-workout', cycleId: cycle.id, workoutId })}
       />
     )
   }
@@ -453,10 +458,10 @@ export default function App() {
           cycle={cycle}
           mesocycle={mesocycle}
           block={block}
-          onBack={() => setRoute({ name: 'mesocycle', cycleId: cycle.id, mesocycleId: mesocycle.id })}
+          onBack={() => go({ name: 'mesocycle', cycleId: cycle.id, mesocycleId: mesocycle.id })}
           onChange={(next) => updateBlock(cycle.id, mesocycle.id, block.id, () => next)}
           onOpenWorkout={(workoutId) =>
-            setRoute({
+            go({
               name: 'workout',
               cycleId: cycle.id,
               mesocycleId: mesocycle.id,
@@ -465,7 +470,7 @@ export default function App() {
             })
           }
           onOpenDeload={() =>
-            setRoute({
+            go({
               name: 'deload',
               cycleId: cycle.id,
               fromBlock: { mesocycleId: mesocycle.id, blockId: block.id },
@@ -484,7 +489,7 @@ export default function App() {
           key={mesocycle.id}
           cycleName={cycle.name}
           mesocycle={mesocycle}
-          onBack={() => setRoute({ name: 'cycle', cycleId: cycle.id })}
+          onBack={() => go({ name: 'cycle', cycleId: cycle.id })}
           onRename={(name) =>
             updateCycle(cycle.id, (current) =>
               mapMesocycle(current, mesocycle.id, (item) => ({ ...item, name })),
@@ -510,7 +515,7 @@ export default function App() {
                 blocks: [...item.blocks, created],
               })),
             )
-            setRoute({
+            go({
               name: 'block',
               cycleId: cycle.id,
               mesocycleId: mesocycle.id,
@@ -518,7 +523,7 @@ export default function App() {
             })
           }}
           onOpenBlock={(blockId) =>
-            setRoute({ name: 'block', cycleId: cycle.id, mesocycleId: mesocycle.id, blockId })
+            go({ name: 'block', cycleId: cycle.id, mesocycleId: mesocycle.id, blockId })
           }
           onDeleteBlock={(blockId) => {
             const target = mesocycle.blocks.find((item) => item.id === blockId)
@@ -542,7 +547,7 @@ export default function App() {
         key={cycle.id}
         cycle={cycle}
         message={message}
-        onBack={() => setRoute({ name: 'start' })}
+        onBack={() => go({ name: 'start' })}
         onRename={(name) => updateCycle(cycle.id, (current) => ({ ...current, name }))}
         onAddMesocycle={() => {
           const created = createMesocycle(`Mesociclo ${cycle.mesocycles.length + 1}`)
@@ -550,10 +555,10 @@ export default function App() {
             ...current,
             mesocycles: [...current.mesocycles, created],
           }))
-          setRoute({ name: 'mesocycle', cycleId: cycle.id, mesocycleId: created.id })
+          go({ name: 'mesocycle', cycleId: cycle.id, mesocycleId: created.id })
         }}
         onOpenMesocycle={(mesocycleId) =>
-          setRoute({ name: 'mesocycle', cycleId: cycle.id, mesocycleId })
+          go({ name: 'mesocycle', cycleId: cycle.id, mesocycleId })
         }
         onDeleteMesocycle={(mesocycleId) => {
           const target = cycle.mesocycles.find((item) => item.id === mesocycleId)
@@ -569,14 +574,14 @@ export default function App() {
             mesocycles: moveItem(current.mesocycles, from, to),
           }))
         }
-        onOpenDeload={() => setRoute({ name: 'deload', cycleId: cycle.id })}
+        onOpenDeload={() => go({ name: 'deload', cycleId: cycle.id })}
         issues={planIssues(cycle)}
         hasActiveRun={activeRun(data.runs, cycle.id) !== null}
         onStartRun={() => startRun(cycle.id)}
         onOpenHome={() => go({ name: 'home' })}
         onDone={() => {
           updateCycle(cycle.id, (current) => ({ ...current, name: current.name.trim() || 'MAX' }))
-          setRoute({ name: 'start' })
+          go({ name: 'start' })
         }}
       />
     )
@@ -586,8 +591,8 @@ export default function App() {
     <StartScreen
       cycles={data.cycles}
       message={message}
-      onCreate={() => setRoute({ name: 'cycle-form' })}
-      onOpenCycle={(cycleId) => setRoute({ name: 'cycle', cycleId })}
+      onCreate={() => go({ name: 'cycle-form' })}
+      onOpenCycle={(cycleId) => go({ name: 'cycle', cycleId })}
       onNavigate={(tab) => go(tab === 'home' ? { name: 'home' } : { name: 'start' })}
     />
   )

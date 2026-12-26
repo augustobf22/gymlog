@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useCloseRequest } from '../hooks/useCloseRequest'
 import type { ThemePreference } from '../state/theme'
 
 export type MenuItem = { id: string; label: string; hint: string }
@@ -17,13 +17,7 @@ export function MenuDrawer({
   onSelect: (id: string) => void
   onClose: () => void
 }) {
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
+  useCloseRequest(onClose)
 
   return (
     <div className="drawer-overlay" role="presentation" onClick={onClose}>

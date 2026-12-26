@@ -19,6 +19,16 @@
 
 body {
   margin: 0;
+  /* Comportamento de app: toque longo ou duplo não seleciona textos. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 h1,
