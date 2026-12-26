@@ -19,6 +19,7 @@ import {
   rememberSlotChoices,
   skipStep,
   startSession,
+  syncOpenSessions,
   stepForSession,
   findActiveSession,
   duplicateWorkout,
@@ -91,7 +92,7 @@ export default function App() {
   /* ---------- Escrita (cada alteração já é gravada) ---------- */
 
   const updateCycle = (cycleId: string, update: (cycle: TrainingCycle) => TrainingCycle) =>
-    commit((current) => mapCycle(current, cycleId, update))
+    commit((current) => syncOpenSessions(mapCycle(current, cycleId, update)))
 
   const updateBlock = (
     cycleId: string,
