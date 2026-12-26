@@ -175,13 +175,23 @@ export function getPlanProgress(
   return { steps, totalSteps: steps.length, completedSteps, next, mesocycles }
 }
 
-/** Sessão iniciada e ainda não finalizada (para retomar o treino se o app fechar). */
-export function findActiveSession(
+/**
+ * Sessão iniciada e ainda não finalizada deste treino, nesta semana. O id do treino se repete
+ * em todas as semanas do bloco, por isso a comparação é pela posição completa no plano.
+ */
+export function findOpenSession(
   sessions: WorkoutSession[],
   runId: Id,
+  position: PlanPosition,
 ): WorkoutSession | null {
+  const key = positionKey(position)
   return (
-    sessions.find((session) => session.runId === runId && session.status === 'in-progress') ?? null
+    sessions.find(
+      (session) =>
+        session.runId === runId &&
+        session.status === 'in-progress' &&
+        positionKey(session.position) === key,
+    ) ?? null
   )
 }
 

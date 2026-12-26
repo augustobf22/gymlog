@@ -12,7 +12,7 @@ import {
 import {
   blockWeekCount,
   cycleWeekCount,
-  findActiveSession,
+  findOpenSession,
   flattenPlan,
   getPlanProgress,
   mesocycleWeekCount,
@@ -148,8 +148,16 @@ describe('getPlanProgress', () => {
     const sessions = [session(cycle, 0, 'in-progress')]
     const progress = getPlanProgress(cycle, sessions, 'run-1')
     expect(progress.completedSteps).toBe(0)
-    expect(findActiveSession(sessions, 'run-1')?.workoutName).toBe('Superiores A')
-    expect(findActiveSession(sessions, 'run-2')).toBeNull()
+    const { position } = flattenPlan(cycle)[0]
+    expect(findOpenSession(sessions, 'run-1', position)?.workoutName).toBe('Superiores A')
+    expect(findOpenSession(sessions, 'run-2', position)).toBeNull()
+  })
+
+  it('não retoma no lugar da semana 2 um treino aberto na semana 1', () => {
+    const [week1, , week2] = flattenPlan(cycle)
+    expect(week2.position.workoutId).toBe(week1.position.workoutId)
+    const sessions = [session(cycle, 0, 'in-progress')]
+    expect(findOpenSession(sessions, 'run-1', week2.position)).toBeNull()
   })
 
   it('ignora sessões de outra execução do mesmo ciclo', () => {
