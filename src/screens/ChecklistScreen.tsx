@@ -97,7 +97,7 @@ export function ChecklistScreen({
                 {groups.map((group, index) => (
                   <div key={index} className="checklist-group">
                     <h2>
-                      {group.title} · {group.subtitle}
+                      {group.subtitle} · {group.title}
                     </h2>
                     <ul>
                       {group.steps.map((step) => {

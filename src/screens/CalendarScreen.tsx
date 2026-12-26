@@ -81,6 +81,8 @@ export function CalendarScreen({
 
   const exerciseName = (id: string | null) =>
     exercises.find((exercise) => exercise.id === id)?.name ?? 'Exercício removido'
+  const exerciseUnit = (id: string | null) =>
+    exercises.find((exercise) => exercise.id === id)?.weightUnit ?? 'kg'
   const chosen = selected ? (byDay.get(selected) ?? []) : []
 
   return (
@@ -203,7 +205,9 @@ export function CalendarScreen({
                         >
                           <span>{exerciseName(logged.exerciseId)} ›</span>
                           <small>
-                            {logged.sets.map((set) => `${set.weight}×${set.reps}`).join(' · ')}
+                            {logged.sets
+                              .map((set) => `${set.reps} × ${set.weight} ${exerciseUnit(logged.exerciseId)}`)
+                              .join(' · ')}
                           </small>
                         </button>
                       </li>
