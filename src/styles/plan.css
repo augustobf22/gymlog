@@ -73,7 +73,7 @@
 .progression-head,
 .progression-summary {
   display: grid;
-  grid-template-columns: 62px minmax(0, 1fr) minmax(0, 1fr) 52px;
+  grid-template-columns: 56px minmax(0, 1.8fr) minmax(0, 1fr) 48px;
   gap: 6px;
   align-items: center;
 }
@@ -122,6 +122,13 @@
   border-radius: 8px;
   background: color-mix(in srgb, var(--bg) 90%, transparent);
   font-size: 11px;
+  line-height: 1.25;
+  text-align: center;
+  flex-wrap: wrap;
+  gap: 0 4px;
+}
+
+.progression-range {
   white-space: nowrap;
 }
 
@@ -1637,4 +1644,8 @@
 
 .slot-sets-stepper .stepper-inline:disabled {
   opacity: 0.4;
+}
+
+.progression-range:not(:last-child)::after {
+  content: ' /';
 }

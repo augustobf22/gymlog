@@ -86,7 +86,7 @@ export function ExerciseScreen({
                       {entry.workoutName} · {plural(entry.sets.length, 'série', 'séries')}
                     </small>
                     <small className="history-sets">
-                      {entry.sets.map((set) => `${set.weight}×${set.reps}`).join(' · ')}
+                      {entry.sets.map((set) => `${set.reps} × ${set.weight} ${unit}`).join(' · ')}
                     </small>
                   </div>
                   <span className={`history-weight${index === 0 ? ' latest' : ''}`}>

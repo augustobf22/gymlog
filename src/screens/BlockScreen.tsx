@@ -188,7 +188,13 @@ export function BlockScreen({
                   onClick={() => setExpandedWeek(expanded ? null : index)}
                 >
                   <strong>Semana {index + 1}</strong>
-                  <span className="progression-cell">{describeReps(week)}</span>
+                  <span className="progression-cell">{describeReps(week, '|')
+                      .split('|')
+                      .map((range, position) => (
+                        <span className="progression-range" key={position}>
+                          {range}
+                        </span>
+                      ))}</span>
                   <span className="progression-cell">{week.reserveReps.join(' / ')}</span>
                   <span className="progression-cell">{week.restSeconds} s</span>
                 </button>
