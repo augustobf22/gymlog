@@ -438,6 +438,7 @@
   max-height: 88vh;
   padding: 18px 20px 20px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--border);
   border-bottom: 0;
   border-radius: 20px 20px 0 0;
@@ -1065,11 +1066,13 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  width: 100%;
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: 12px;
   color: var(--text);
   font-size: 13px;
+  text-align: left;
 }
 
 .checklist-item small {
@@ -1648,4 +1651,40 @@
 
 .progression-range:not(:last-child)::after {
   content: ' /';
+}
+
+/* ---------- Painel de um treino do ciclo ---------- */
+
+.workout-modal-meta {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.workout-modal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workout-modal-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.workout-modal-list strong {
+  font-size: 13px;
+}
+
+.workout-modal-list small {
+  color: var(--text-2);
+  font-size: 11px;
 }

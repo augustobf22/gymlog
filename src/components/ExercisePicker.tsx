@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useCloseRequest } from '../hooks/useCloseRequest'
 import type { Exercise, NewExercise } from '../domain'
 
 const normalize = (value: string) =>
@@ -32,13 +33,7 @@ export function ExercisePicker({
   const [newName, setNewName] = useState('')
   const [newEquipment, setNewEquipment] = useState('')
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
+  useCloseRequest(onClose)
 
   const group = normalize(muscleGroup)
   const search = normalize(query)
